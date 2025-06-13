@@ -1,21 +1,30 @@
-import React, { useState, useEffect } from 'react';
-import {
-  SafeAreaView,
-  View,
-  ScrollView,
-  Image,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Alert
-} from 'react-native';
-import { router } from 'expo-router';
+import { dummyApiCall } from '@/app/api/services/dummyApiCall';
+import { useAlert } from '@/app/context/AlertContext';
 import images from '@/assets/images/images';
+import { router } from 'expo-router';
+import React, { useEffect, useState } from 'react';
+ 
+import {
+  Alert,
+  Dimensions,
+  Image,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View
+} from 'react-native';
 
 interface PinSetupScreenProps {
   onPinComplete?: (pin: string) => void;
   nextRoute?: string;
 }
+
+const { width } = Dimensions.get('window');
+
+
+
 
 const PinSetup: React.FC<PinSetupScreenProps> = ({ 
   onPinComplete,
@@ -24,6 +33,7 @@ const PinSetup: React.FC<PinSetupScreenProps> = ({
 }) => {
   const [pin, setPin] = useState<string>('');
   const [isNavigating, setIsNavigating] = useState<boolean>(false);
+  const [loading, setLoading] = useState(false)
   const maxPinLength = 6;
 
   // Handle auto-navigation when PIN is complete
@@ -34,6 +44,8 @@ const PinSetup: React.FC<PinSetupScreenProps> = ({
   }, [pin]);
 
   const handlePinComplete = (completedPin: string) => {
+
+    handleBasicApiCall();
     // Prevent multiple navigation attempts
     setIsNavigating(true);
     
@@ -41,7 +53,7 @@ const PinSetup: React.FC<PinSetupScreenProps> = ({
     if (onPinComplete) {
       onPinComplete(completedPin);
     }
-    
+    {/*
     // Show a brief success visual feedback before navigating
     setTimeout(() => {
       // Navigate to the next screen using Expo Router
@@ -55,6 +67,8 @@ const PinSetup: React.FC<PinSetupScreenProps> = ({
         }
       });
     }, 200); // Small delay for visual feedback
+
+  */}
   };
 
   const handleNumberPress = (num: string) => {
@@ -104,6 +118,31 @@ const PinSetup: React.FC<PinSetupScreenProps> = ({
       </TouchableOpacity>
     );
   };
+  const { showAlert } = useAlert();
+    //DUMMY API FUNCTION
+    async function handleBasicApiCall() {
+     
+      const response = await dummyApiCall(
+        setLoading,
+        showAlert,
+        {
+          delay: 3000,
+          successMessage: 'Your pin has been set successfully',
+          successTitle: 'Pin Set Successfully',
+          errorTitle: 'Pin not set',
+          errorMessage: 'There was a problem setting your pin',
+          onSuccess: () => {
+            router.push({
+               pathname: "/screens/(Onboarding)/SetAvatar",
+            });
+          }
+        }
+      );
+      
+      if (response.success) {
+        console.log('API call succeeded:', response.data);
+      }
+    }
 
   return (
     <SafeAreaView style={styles.container}>
@@ -225,14 +264,14 @@ const styles = StyleSheet.create({
   },
   progressStep: {
     width: 38,
-    height: 2,
+    height: 4,
     backgroundColor: "#00AA55",
     borderRadius: 80,
     marginRight: 8,
   },
   progressStepInactive: {
     width: 38,
-    height: 2,
+    height: 4,
     backgroundColor: "#D9F3E3",
     borderRadius: 80,
   },
@@ -256,8 +295,13 @@ const styles = StyleSheet.create({
   },
   pinDotsContainer: {
     flexDirection: 'row',
-    justifyContent: 'center',
+    justifyContent:'flex-start',
     marginBottom: 40,
+    backgroundColor: "#F2F2F3",
+    width: 146,
+    borderRadius: 12,
+    paddingHorizontal: 11,
+    paddingVertical: 13
   },
   pinDot: {
     width: 10,
@@ -275,11 +319,14 @@ const styles = StyleSheet.create({
     paddingVertical: 24,
     borderRadius: 8,
     marginTop: 20,
+    width: width,
+    position: "absolute",
+    bottom: 0,
   },
   keypadRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingHorizontal: 24,
+    paddingHorizontal: 40,
     marginBottom: 16,
   },
   numberButton: {
@@ -300,7 +347,7 @@ const styles = StyleSheet.create({
     color: '#04080B',
   },
   emptyButton: {
-    width: 64,
+    width: 80,
     height: 64,
   },
   backspaceButton: {

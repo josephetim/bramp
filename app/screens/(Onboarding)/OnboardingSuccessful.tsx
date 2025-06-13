@@ -2,14 +2,14 @@ import images from '@/assets/images/images';
 import { router } from 'expo-router';
 import React from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
   Dimensions,
-  TouchableOpacity,
-  ScrollView,
-  SafeAreaView,
   Image,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import ConfettiCannon from 'react-native-confetti-cannon';
 
@@ -57,7 +57,7 @@ const OnboardingSuccessful = () => {
 
           {/* Button */}
           <TouchableOpacity style={styles.button}
-          onPress={() => router.push("/screens/(auth)/Login")}
+          onPress={() => router.push("/screens/(auth)/PinEntry")}
           >
             <Text style={styles.buttonText}>Start Trading</Text>
           </TouchableOpacity>

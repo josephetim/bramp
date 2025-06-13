@@ -1,6 +1,7 @@
 import { signup } from '@/app/api/services/authService';
 import { dummyApiCall } from '@/app/api/services/dummyApiCall';
-import GoBack from '@/app/components/GoBack';
+
+import { GoBack } from '@/app/components/Icons';
 import LoadingButton from '@/app/components/PrimaryButton';
 import { useAlert } from '@/app/context/AlertContext';
 import images from '@/assets/images/images';
@@ -21,30 +22,9 @@ import CountryPicker, { Country } from 'react-native-country-picker-modal';
 
 const { width: screenWidth } = Dimensions.get('window');
 
-// Load our icon assets
-const icons = {
-  eyeOpen: images.showPassword,
-  eyeClosed: images.hide,
-  checkGreen: images.squareGreenMark,
-  checkOrange: images.squareGreenMark,
-  xRed: images.redMark,
-  xGray: images.redMark,
-  // Strength indicators
-  weakStrength: images.redMark,
-  midStrength: images.orangeMark,
-  strongStrength: images.squareGreenMark,
-};
 
-// Define password strength levels
-type PasswordStrength = "Weak" | "Mid" | "Strong" | "";
 
-// Define our password validation interface
-interface PasswordValidation {
-  hasMinLength: boolean;
-  hasNumberOrSymbol: boolean;
-  hasUppercase: boolean;
-  hasSpecialCharacter: boolean;
-}
+
 
 export default function ResponsiveForm() {
   // Form fields
@@ -53,27 +33,10 @@ export default function ResponsiveForm() {
   const [email, setEmail] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
   
-  // Password states
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  
-  // Password validation
-  const [validation, setValidation] = useState<PasswordValidation>({
-    hasMinLength: false,
-    hasNumberOrSymbol: false,
-    hasUppercase: false,
-    hasSpecialCharacter: false
-  });
-  
+
   const { showAlert } = useAlert();
   
-  // Password strength
-  const [passwordStrength, setPasswordStrength] = useState<PasswordStrength>("");
-  
-  // Passwords matching
-  const [passwordsMatch, setPasswordsMatch] = useState(false);
+
 
   // Country picker states
   const [countryCode, setCountryCode] = useState('NG');
@@ -81,32 +44,6 @@ export default function ResponsiveForm() {
   const [withFlag, setWithFlag] = useState(true);
   const [withCallingCode, setWithCallingCode] = useState(true);
   const [visible, setVisible] = useState(false);
-  // Compute password validation whenever password changes
-  useEffect(() => {
-    const newValidation = {
-      hasMinLength: password.length >= 8,
-      hasNumberOrSymbol: /\d/.test(password),
-      hasUppercase: /[A-Z]+/.test(password),
-      hasSpecialCharacter: /[!@#$%^&*(),.?":{}|<>_\-\\/\[\]=+`~]/.test(password)
-    };
-    
-    setValidation(newValidation);
-    
-    // Determine password strength based on criteria met
-    const criteriaCount = Object.values(newValidation).filter(Boolean).length;
-    if (criteriaCount === 0) {
-      setPasswordStrength("");
-    } else if (criteriaCount === 1) {
-      setPasswordStrength("Weak");
-    } else if (criteriaCount === 2) {
-      setPasswordStrength("Mid");
-    } else if (criteriaCount === 3) {
-      setPasswordStrength("Strong");
-    }
-    
-    // Check if passwords match when either password changes
-    setPasswordsMatch(password !== "" && password === confirmPassword);
-  }, [password, confirmPassword]);
 
   const emailRegex = /^[\w.-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
@@ -118,13 +55,7 @@ function isValidEmail(email: string): boolean {
     firstName !== "" &&
     lastName !== "" &&
     isValidEmail(email) &&
-    phoneNumber !== "" &&
-    validation.hasMinLength && 
-    validation.hasNumberOrSymbol && 
-    validation.hasUppercase && 
-    validation.hasSpecialCharacter &&
-    passwordsMatch && 
-    confirmPassword !== "";
+    phoneNumber !== "" ;
 
   const onSelect = (country: Country) => {
     setCountryCode(country.cca2);
@@ -140,13 +71,6 @@ function isValidEmail(email: string): boolean {
   //   }
   // };
 
-  // Helper function to get criteria icon based on validation state
-  const getCriteriaIcon = (isValid: boolean) => {
-    if (password === "") return icons.xGray;
-    return isValid ? 
-      (passwordStrength === "Strong" ? icons.checkGreen : icons.checkOrange) : 
-      icons.xRed;
-  };
 
 
   const [loading, setLoading] = useState(false);
@@ -203,13 +127,6 @@ function isValidEmail(email: string): boolean {
     };
     console.log(dataToSend)
 
-
-  // Dummy API CALL
-
-
-    
-    // Uncomment this to activate the real API CALL
-
    
     try {
       setLoading(true);
@@ -248,62 +165,22 @@ function isValidEmail(email: string): boolean {
   
 
   // Helper function to get criteria text style based on validation state
-  const getCriteriaTextStyle = (isValid: boolean) => {
-    if (password === "") return styles.criteriaTextGray;
-    return isValid ? styles.criteriaTextGreen : styles.criteriaTextRed;
-  };
 
-  // Helper function to get the strength indicator icon
-  const getStrengthIcon = () => {
-    if (password === "") return '';
-    if (passwordStrength === "Weak") return icons.weakStrength;
-    if (passwordStrength === "Mid") return icons.midStrength;
-    if (passwordStrength === "Strong") return icons.strongStrength;
-    return '';
-  };
 
   // Helper function to get the strength bar style
-  const getStrengthBarStyle = () => {
-    const baseStyle = { height: 1, flex: 1, marginRight: 9 };
-    
-    if (password === "") {
-      return [
-        { ...baseStyle, backgroundColor: "#CFD1D3" },
-        { ...baseStyle, backgroundColor: "#CFD1D3" },
-        { ...baseStyle, backgroundColor: "#CFD1D3", marginRight: 0 }
-      ];
-    }
-    
-    if (passwordStrength === "Weak") {
-      return [
-        { ...baseStyle, backgroundColor: "#FF3B3B" },
-        { ...baseStyle, backgroundColor: "#CFD1D3" },
-        { ...baseStyle, backgroundColor: "#CFD1D3", marginRight: 0 }
-      ];
-    }
-    
-    if (passwordStrength === "Mid") {
-      return [
-        { ...baseStyle, backgroundColor: "#FF6700", marginRight: 1 },
-        { ...baseStyle, backgroundColor: "#FF6700", marginRight: 9 },
-        { ...baseStyle, backgroundColor: "#CFD1D3", marginRight: 0, width: 109 }
-      ];
-    }
-    
-    if (passwordStrength === "Strong") {
-      return [
-        { ...baseStyle, backgroundColor: "#06C170" },
-        { ...baseStyle, backgroundColor: "#06C170" },
-        { ...baseStyle, backgroundColor: "#06C170", marginRight: 0 }
-      ];
-    }
-    
-    return [
-      { ...baseStyle, backgroundColor: "#CFD1D3" },
-      { ...baseStyle, backgroundColor: "#CFD1D3" },
-      { ...baseStyle, backgroundColor: "#CFD1D3", marginRight: 0 }
-    ];
-  };
+  
+  useEffect(() => {
+    setCountry({
+      cca2: 'NG',
+      callingCode: ['234'],
+      currency: ['NGN'],
+      flag: '🇳🇬',
+      name: 'Nigeria',
+      region: 'Africa',
+      subregion: 'Western Africa',
+      translation: {},
+    } as Country);
+  }, []);
 
   return (
     <View style={{paddingTop: 55, backgroundColor: "white"}}>
@@ -380,7 +257,9 @@ function isValidEmail(email: string): boolean {
             onPress={() => setVisible(true)}
           >
             <CountryPicker
+            
               {...{
+                
                 countryCode,
                 withFilter: true,
                 withFlag,
@@ -410,145 +289,7 @@ function isValidEmail(email: string): boolean {
         </View>
       </View>
 
-      {/* Password Field */}
-      <View style={styles.formGroup}>
-        <Text style={styles.label}>Password</Text>
-        <View style={[
-          styles.passwordInputContainer,
-          { borderColor: password ? 
-              (validation.hasMinLength && validation.hasNumberOrSymbol && validation.hasUppercase ? "#007337" : "#868B90") 
-              : "#868B90" 
-          }
-        ]}>
-          <TextInput
-            placeholder="Create a strong password"
-            placeholderTextColor="#cfd1d3"
-            secureTextEntry={!showPassword}
-            style={styles.passwordInput}
-            value={password}
-            onChangeText={setPassword}
-          />
-          <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
-            <Image
-              source={ showPassword ? icons.eyeOpen : icons.eyeClosed }
-              style={styles.eyeIcon}
-            />
-          </TouchableOpacity>
-        </View>
-        
-        {/* Password validation feedback */}
-        {password.length > 0 && !validation.hasMinLength && (
-          <Text style={styles.validationMessage}>
-            Password must be at least 8 characters
-          </Text>
-        )}
-
-        {/* Strength bar */}
-        {password.length > 0 && (
-          <View style={styles.strengthBarContainer}>
-            {getStrengthBarStyle().map((style, index) => (
-              <View key={index} style={style} />
-            ))}
-          </View>
-        )}
-
-        {/* Criteria checklist */}
-        {password.length > 0 && (
-          <View style={styles.criteriaContainer}>
-            {/* Password strength indicator */}
-            {passwordStrength && (
-              <View style={styles.criteriaRow}>
-                <Image
-                  source={ getStrengthIcon() }
-                  style={styles.criteriaIcon}
-                />
-                <Text style={[
-                  styles.criteriaText,
-                  passwordStrength === "Strong" ? styles.criteriaTextGreen :
-                  passwordStrength === "Mid" ? styles.criteriaTextOrange : styles.criteriaTextRed
-                ]}>
-                  Password strength: {passwordStrength}
-                </Text>
-              </View>
-            )}
-
-            {/* At least 8 characters */}
-            <View style={styles.criteriaRow}>
-              <Image
-                source={getCriteriaIcon(validation.hasMinLength) }
-                style={styles.criteriaIcon}
-              />
-              <Text style={getCriteriaTextStyle(validation.hasMinLength)}>
-                At least 8 characters
-              </Text>
-            </View>
-
-            {/* Must contain a number or symbol */}
-            <View style={styles.criteriaRow}>
-              <Image
-                source={getCriteriaIcon(validation.hasNumberOrSymbol) }
-                style={styles.criteriaIcon}
-              />
-              <Text style={getCriteriaTextStyle(validation.hasNumberOrSymbol)}>
-                Must contain a number 
-              </Text>
-            </View>
-
-            {/* Must contain an uppercase letter */}
-            <View style={styles.criteriaRow}>
-              <Image
-                source={ getCriteriaIcon(validation.hasUppercase) }
-                style={styles.criteriaIcon}
-              />
-              <Text style={getCriteriaTextStyle(validation.hasUppercase)}>
-                Must contain an uppercase letter
-              </Text>
-            </View>
-
-            {/* Must contain a number or symbol */}
-            <View style={styles.criteriaRow}>
-              <Image
-                source={getCriteriaIcon(validation.hasSpecialCharacter) }
-                style={styles.criteriaIcon}
-              />
-              <Text style={getCriteriaTextStyle(validation.hasSpecialCharacter)}>
-                Must contain a special character
-              </Text>
-            </View>
-          </View>
-        )}
-      </View>
-
-      {/* Confirm Password Field */}
-      <View style={styles.formGroup}>
-        <Text style={styles.label}>Confirm Password</Text>
-        <View style={[
-          styles.passwordInputContainer,
-          { borderColor: passwordsMatch && confirmPassword ? "#007337" : "#868B90" }
-        ]}>
-          <TextInput
-            placeholder="Re-enter your password"
-            placeholderTextColor="#cfd1d3"
-            secureTextEntry={!showConfirmPassword}
-            style={styles.passwordInput}
-            value={confirmPassword}
-            onChangeText={setConfirmPassword}
-          />
-          <TouchableOpacity onPress={() => setShowConfirmPassword(!showConfirmPassword)}>
-            <Image
-              source={ showConfirmPassword ? icons.eyeOpen : icons.eyeClosed }
-              style={styles.eyeIcon}
-            />
-          </TouchableOpacity>
-        </View>
-        
-        {/* Show message if passwords don't match and confirm password is not empty */}
-        {confirmPassword !== "" && !passwordsMatch && (
-          <Text style={styles.validationMessage}>
-            Passwords do not match
-          </Text>
-        )}
-      </View>
+    
 
       <Text style={styles.agreementText}>
         By signing up, I agree to Bramp's{' '}
@@ -694,7 +435,7 @@ const styles = StyleSheet.create({
   agreementText: {
     fontSize: 14,
     color: '#666666',
-    marginBottom: 32,
+    marginBottom: 15,
     textAlign: 'center',
   },
   linkText: {
@@ -706,10 +447,10 @@ const styles = StyleSheet.create({
   },
   button: {
     borderRadius: 8,
-    height: 56,
+    height: 20,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 16,
+    marginBottom: 10,
   },
   primaryEnabled: {
     backgroundColor: '#00AA55',
@@ -727,6 +468,11 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
   },
+  secondaryTextLink: {
+    color: '#00AA55',
+    fontSize: 14,
+    fontWeight: '500',
+  },
   secondaryTextButton: {
     backgroundColor: 'transparent',
   },
@@ -741,69 +487,5 @@ const styles = StyleSheet.create({
   secondaryTextNormal: {
     color: '#222222',
     fontSize: 14,
-  },
-  secondaryTextLink: {
-    color: '#00AA55',
-    fontSize: 14,
-    fontWeight: '500',
-  },
-  
-  // Password checker styles
-  passwordInputContainer: {
-    height: 56,
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 16,
-    fontSize: 16,
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  passwordInput: {
-    flex: 1,
-    color: '#222222',
-    fontSize: 16,
-    height: '100%',
-  },
-  eyeIcon: {
-    width: 24,
-    height: 16,
-  },
-  validationMessage: {
-    color: '#FF3B3B',
-    fontSize: 12,
-    marginTop: 4,
-  },
-  strengthBarContainer: {
-    flexDirection: 'row',
-    marginTop: 8,
-    marginBottom: 4,
-  },
-  criteriaContainer: {
-    marginTop: 8,
-  },
-  criteriaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  criteriaIcon: {
-    width: 12,
-    height: 12,
-    marginRight: 4,
-  },
-  criteriaText: {
-    fontSize: 12,
-  },
-  criteriaTextGreen: {
-    color: '#06C170',
-  },
-  criteriaTextOrange: {
-    color: '#FF6700',
-  },
-  criteriaTextRed: {
-    color: '#FF3B3B',
-  },
-  criteriaTextGray: {
-    color: '#666666',
   },
 });

@@ -2,14 +2,14 @@ import images from '@/assets/images/images';
 import { router } from 'expo-router';
 import React, { useRef } from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
-  Image,
-  Dimensions,
-  TouchableOpacity,
-  PanResponder,
   Animated,
+  Dimensions,
+  Image,
+  PanResponder,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 
 const { width: screenWidth } = Dimensions.get('window');
@@ -17,17 +17,48 @@ const { width: screenWidth } = Dimensions.get('window');
 const SWIPE_THRESHOLD = 100;
 
 const WalletScreen = () => {
-  const pan = useRef(new Animated.ValueXY()).current;
+ const pan = useRef(new Animated.ValueXY()).current;
 
   const panResponder = useRef(
     PanResponder.create({
       onMoveShouldSetPanResponder: (_, gestureState) => {
-        return Math.abs(gestureState.dx) > 10; // Detect horizontal swipe
+        return Math.abs(gestureState.dx) > 10; // more sensitive
       },
-      onPanResponderRelease: (_, gestureState) => {
-        if (gestureState.dx > SWIPE_THRESHOLD) {
-          // Swipe right: Go back to OnboardingII
-          router.push('/screens/OnboardingII');
+      onPanResponderMove: Animated.event(
+        [null, { dx: pan.x }], // track x movement
+        { useNativeDriver: false }
+      ),
+      onPanResponderRelease: (_, gesture) => {
+        const threshold = 80;
+        if (gesture.dx > threshold) {
+          // Animate off screen to right
+          Animated.timing(pan, {
+            toValue: { x: 500, y: 0 },
+            duration: 200,
+            useNativeDriver: true,
+          }).start(() => {
+            router.push('/screens/OnboardingII');
+            pan.setValue({ x: 0, y: 0 }); // reset
+          });
+        } else if (gesture.dx < -threshold) {
+          // Animate off screen to left
+          Animated.timing(pan, {
+            toValue: { x: 500, y: 0 },
+            duration: 1,
+            useNativeDriver: true,
+          }).start(() => {
+            setTimeout(() => {
+              router.push('/screens/OnboardingIII');
+              pan.setValue({ x: 0, y: 0 });
+            }, 0.0001); // small delay
+          });
+
+         } else {
+          // Snap back if swipe not strong enough
+          Animated.spring(pan, {
+            toValue: { x: 0, y: 0 },
+            useNativeDriver: true,
+          }).start();
         }
       },
     })
@@ -114,7 +145,7 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   graphicWrapper: {
-    width: '80%',
+    width: '50%',
     aspectRatio: 1, // square container for the image
     justifyContent: 'center',
   },
@@ -169,7 +200,7 @@ const styles = StyleSheet.create({
   signUpButton: {
     backgroundColor: '#007337',
     height: 48,
-    borderRadius: 8,
+    borderRadius: 30,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -181,7 +212,7 @@ const styles = StyleSheet.create({
   },
   loginButton: {
     height: 48,
-    borderRadius: 8,
+    borderRadius: 30,
     borderWidth: 1,
     borderColor: '#0f0227',
     justifyContent: 'center',

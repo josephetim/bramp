@@ -1,22 +1,22 @@
+import images from '@/assets/images/images';
+import { router } from 'expo-router';
 import React, { useRef } from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
-  Image,
-  Dimensions,
-  TouchableOpacity,
-  StatusBar,
-  ScrollView,
-  PanResponder,
   Animated,
+  Dimensions,
+  Image,
+  PanResponder,
+  StatusBar,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View
 } from 'react-native';
-import { router } from 'expo-router';
-import images from '@/assets/images/images';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const { width: SCREEN_WIDTH, height } = Dimensions.get('window');
 
 const CryptoScreen = () => {
+
   const pan = useRef(new Animated.ValueXY()).current;
 
   const panResponder = useRef(
@@ -25,7 +25,7 @@ const CryptoScreen = () => {
         return Math.abs(gesture.dx) > 20;
       },
       onPanResponderRelease: (_, gesture) => {
-        if (gesture.dx < -50) {
+        if (gesture.dx < -20) {
           // Swiped Left
           router.push('/screens/OnboardingII');
         }
@@ -34,8 +34,8 @@ const CryptoScreen = () => {
   ).current;
 
   return (
-    <ScrollView
-      contentContainerStyle={styles.container}
+    <View
+      style={[styles.container ]}
       {...panResponder.panHandlers}
     >
       <StatusBar translucent backgroundColor="transparent" barStyle="light-content" />
@@ -91,7 +91,7 @@ const CryptoScreen = () => {
           </TouchableOpacity>
         </View>
       </View>
-    </ScrollView>
+    </View>
   );
 };
 
@@ -107,6 +107,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 20,
     paddingHorizontal: 24,
+  
   },
   innerContainer: {
     width: '100%',
@@ -125,7 +126,7 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   graphicWrapper: {
-    width: '80%',
+    width: '50%',
     aspectRatio: 1,
     marginBottom: 16,
   },
@@ -176,7 +177,7 @@ const styles = StyleSheet.create({
   whiteButton: {
     height: 48,
     backgroundColor: 'white',
-    borderRadius: 8,
+    borderRadius: 30,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -187,7 +188,7 @@ const styles = StyleSheet.create({
   },
   outlineButton: {
     height: 48,
-    borderRadius: 8,
+    borderRadius: 30,
     borderColor: 'white',
     borderWidth: 1,
     justifyContent: 'center',

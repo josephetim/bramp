@@ -1,7 +1,10 @@
-import React from 'react';
-import { ImageBackground, StyleSheet, View, Text, TouchableOpacity, StatusBar } from 'react-native';
-import { router } from 'expo-router';
 import images from '@/assets/images/images';
+import { router } from 'expo-router';
+import React from 'react';
+import { ImageBackground, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+
+
+
 
 const App = () => {
   return (
@@ -11,11 +14,13 @@ const App = () => {
       style={styles.background}
       resizeMode="cover"
     >
+
       <StatusBar
         translucent
         backgroundColor="transparent"
         barStyle="light-content" 
       />
+
       <View style={styles.container}>
       <TouchableOpacity 
         style={styles.primaryButton}
@@ -27,12 +32,12 @@ const App = () => {
 
       <TouchableOpacity 
         style={styles.secondaryButton}
-        onPress={() => router.push('/(auth)/SignUp')}
-        
+        onPress={() => router.push('/screens/(auth)/Login')}
         >
         <Text style={styles.secondaryText}>Login</Text>
       </TouchableOpacity>
     </View>
+    
     </ImageBackground>
     
   );
@@ -58,7 +63,7 @@ const styles = StyleSheet.create({
     height: 48, // h-12
     padding: 12,
     backgroundColor: '#007337',
-    borderRadius: 8,
+    borderRadius: 30,
     justifyContent: 'center',
     alignItems: 'center',
     flexDirection: 'row',
@@ -76,7 +81,7 @@ const styles = StyleSheet.create({
     height: 48,
     padding: 12,
     backgroundColor: '#FFFFFF',
-    borderRadius: 8,
+    borderRadius: 30,
     borderWidth: 1,
     borderColor: '#FFFFFF',
     justifyContent: 'center',

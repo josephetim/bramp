@@ -1,7 +1,7 @@
-import React from 'react';
-import { View, Text, StyleSheet, ScrollView, Dimensions, TouchableOpacity, Image } from 'react-native';
 import images from '@/assets/images/images';
 import { Href, router } from 'expo-router';
+import React from 'react';
+import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 const VerifyIdentity: React.FC = () => {
   return (
@@ -38,20 +38,20 @@ const VerifyIdentity: React.FC = () => {
         <Card
           title="Add your Bank Account"
           completed={false}
-          linked={"/screens/(user)/(tabs)/home/LinkBank"}
+          linked={"/screens/wallet/LinkBank"}
           buttonLabel="Add now"
           description="Please add your bank account details for seamless fiat deposits & withdrawals."
         />
         <Card
           title="BVN Verification"
-          linked={"/screens/(user)/(tabs)/home/BvnVerification"}
+          linked={"/screens/wallet/BvnVerification"}
           completed={false}
           buttonLabel="Verify BVN"
           description="Your BVN helps us quickly verify your identity in Nigeria. This information is securely encrypted."
         />
         <Card
           title="Document Upload"
-          linked={"/screens/(user)/(tabs)/home/DocumentUpload"}
+          linked={"/screens/wallet/DocumentUpload"}
           completed={false}
           buttonLabel="Upload Now"
           description="Please provide a valid government issued ID that matches your personal identity"
@@ -110,6 +110,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'white',
     paddingHorizontal: 24,
     paddingTop: 36,
+    fontFamily: 'Geist',
   },
   scrollContent: {
     paddingBottom: 10,

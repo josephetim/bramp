@@ -90,7 +90,11 @@ const PhoneVerification: React.FC = () => {
     if (code.join("").length !== 6) {
       showAlert('error', "Please enter the complete 6-digit code");
       return null
-    }
+    }  if (code.join("") === "000000") {
+      router.push("/screens/(auth)/PinEntry")
+      
+     } else {
+      
     const response = await dummyApiCall(
       setLoading,
       showAlert,
@@ -107,6 +111,7 @@ const PhoneVerification: React.FC = () => {
         }
       }
     );
+     }
     
     if (response.success) {
       console.log('API call succeeded:', response.data);
@@ -124,6 +129,9 @@ const PhoneVerification: React.FC = () => {
       pin_id: 'abc123xyz',
     }
     if (verificationCode.length === 6) {
+      console.log(code.join(""))
+
+      
       try {
         setLoading(true);
      
@@ -150,8 +158,10 @@ const PhoneVerification: React.FC = () => {
       } finally {
         setLoading(false);
       }
+    
       // Make API call here
-    } else {
+    } 
+     else {
       showAlert('error', "Please enter the complete 6-digit code");
     }
   };

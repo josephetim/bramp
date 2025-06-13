@@ -6,11 +6,10 @@ import {
   Dimensions,
   Image,
   PanResponder,
-  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
-  View,
+  View
 } from 'react-native';
 
 const { width, height } = Dimensions.get('window');
@@ -21,24 +20,52 @@ const OnboardingScreen: React.FC = () => {
   const panResponder = useRef(
     PanResponder.create({
       onMoveShouldSetPanResponder: (_, gestureState) => {
-        return Math.abs(gestureState.dx) > 20;
+        return Math.abs(gestureState.dx) > 10; // more sensitive
       },
+      onPanResponderMove: Animated.event(
+        [null, { dx: pan.x }], // track x movement
+        { useNativeDriver: false }
+      ),
       onPanResponderRelease: (_, gesture) => {
-        if (gesture.dx > 50) {
-          // Swiped right – Go to previous screen
-          router.push('/screens/OnboardingI');
-        } else if (gesture.dx < -50) {
-          // Swiped left – Go to next screen
-          router.push('/screens/OnboardingIII');
+        const threshold = 80;
+        if (gesture.dx > threshold) {
+          // Animate off screen to right
+          Animated.timing(pan, {
+            toValue: { x: 500, y: 0 },
+            duration: 200,
+            useNativeDriver: true,
+          }).start(() => {
+            router.push('/screens/OnboardingI');
+            pan.setValue({ x: 0, y: 0 }); // reset
+          });
+        } else if (gesture.dx < -threshold) {
+          // Animate off screen to left
+          Animated.timing(pan, {
+            toValue: { x: 500, y: 0 },
+            duration: 1,
+            useNativeDriver: true,
+          }).start(() => {
+            setTimeout(() => {
+              router.push('/screens/OnboardingIII');
+              pan.setValue({ x: 0, y: 0 });
+            }, 0.0001); // small delay
+          });
+
+         } else {
+          // Snap back if swipe not strong enough
+          Animated.spring(pan, {
+            toValue: { x: 0, y: 0 },
+            useNativeDriver: true,
+          }).start();
         }
       },
     })
   ).current;
 
   return (
-    <ScrollView
-      contentContainerStyle={styles.container}
-      showsVerticalScrollIndicator={false}
+    <Animated.View
+      style={[styles.container]}
+    
       {...panResponder.panHandlers}
     >
       <View style={styles.contentWrapper}>
@@ -88,7 +115,7 @@ const OnboardingScreen: React.FC = () => {
           </TouchableOpacity>
         </View>
       </View>
-    </ScrollView>
+    </Animated.View>
   );
 };
 
@@ -120,7 +147,7 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   illustration: {
-    width: '75%',
+    width: '50%',
     aspectRatio: 1, // square container that scales
   },
   illustrationImage: {
@@ -171,7 +198,7 @@ const styles = StyleSheet.create({
   nextBtn: {
     height: 48,
     backgroundColor: '#0f0227',
-    borderRadius: 8,
+    borderRadius: 30,
     justifyContent: 'center',
     alignItems: 'center',
     borderColor: '#0f0227',
@@ -184,7 +211,7 @@ const styles = StyleSheet.create({
   },
   skipBtn: {
     height: 48,
-    borderRadius: 8,
+    borderRadius: 30,
     justifyContent: 'center',
     alignItems: 'center',
     borderColor: '#0f0227',

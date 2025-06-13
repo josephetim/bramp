@@ -1,5 +1,5 @@
-import { Stack } from "expo-router";
 import { useFonts } from "expo-font";
+import { Stack } from "expo-router";
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from "react";
 import { AlertProvider } from "./context/AlertContext";
@@ -22,9 +22,11 @@ export default function RootLayout() {
 <Stack
         
         screenOptions={{
+            animation: 'fade',
             headerStyle: {
                 backgroundColor: '#0F0F0F',
             },
+            headerShown: false,
             headerTintColor: '#F2F2F2',
             headerTitleStyle: {
                 fontWeight: '400',

@@ -1,15 +1,17 @@
 // ProfileScreen.tsx
 
+import images from '@/assets/images/images';
+import { Href, router } from 'expo-router';
 import React, { useState } from 'react';
 import {
-    Dimensions,
-    Image,
-    ScrollView,
-    StyleSheet,
-    Switch,
-    Text,
-    TouchableOpacity,
-    View,
+  Dimensions,
+  Image,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 
 const { width } = Dimensions.get('window');
@@ -18,16 +20,17 @@ const Profile = () => {
   const [notificationsEnabled, setNotificationsEnabled] = useState(false);
 
   const handleToggle = () => setNotificationsEnabled(prev => !prev);
+  const routeScreen = (link: Href) => router.push(link)
 
   const settings = [
-    { label: 'Security Settings' },
-    { label: 'Payment Methods' },
-    { label: 'Verification' },
-    { label: 'Beneficiaries' },
-    { label: 'Theme' },
-    { label: 'Help and Support' },
-    { label: 'Notifications', isSwitch: true },
-    { label: 'App Icon' },
+    { label: 'Security Settings', icon: images.security, onPress: () => routeScreen("/screens/(user)/(tabs)/profile/SecuritySettings") },
+    { label: 'Payment Methods', icon: images.paymentMethods },
+    { label: 'Verification' , icon: images.verificationIcon },
+    { label: 'Beneficiaries' , icon: images.beneficiaries },
+    { label: 'Theme' , icon: images.theme },
+    { label: 'Help and Support' , icon: images.helpAndSupport},
+    { label: 'Notifications', isSwitch: true, icon: images.notificationIcon },
+    { label: 'App Icon' , icon: images.appIcon},
   ];
 
   return (
@@ -35,37 +38,46 @@ const Profile = () => {
       <View style={styles.contentWrapper}>
         <View style={styles.header}>
           <Image
-            source={{ uri: 'https://placehold.co/40x40' }}
+            source={images.avatar}
             style={styles.avatar}
           />
           <View style={styles.headerTextContainer}>
             <Text style={styles.title}>Profile</Text>
             <Text style={styles.subtitle}>Manage your Bramp account</Text>
           </View>
+
+          <TouchableOpacity style={styles.arrowBox}>
+              
+              <Image 
+                source={images.caretRightRegular}
+                style={{width: 16, height: 16}}
+              />
+            </TouchableOpacity>
         </View>
 
         <Text style={styles.sectionLabel}>SETTINGS</Text>
 
         {settings.map((item, index) => (
-          <View key={index} style={styles.settingItem}>
-            <View style={styles.settingLabelContainer}>
-              <View style={styles.iconPlaceholder} />
-              <Text style={styles.settingLabel}>{item.label}</Text>
-            </View>
-            {item.isSwitch ? (
-              <Switch
-                value={notificationsEnabled}
-                onValueChange={handleToggle}
-                thumbColor="#fff"
-                trackColor={{ false: '#d7d8da', true: '#007337' }}
-              />
-            ) : (
-              <TouchableOpacity style={styles.arrowBox}>
-                <View style={styles.arrow} />
-              </TouchableOpacity>
-            )}
-          </View>
-        ))}
+  <TouchableOpacity onPress={item.onPress || (() => {})} key={item.label || index} style={styles.settingItem}>
+    <View style={styles.settingLabelContainer}>
+      <Image source={item.icon} style={{ width: 28, height: 28 }} />
+      <Text style={styles.settingLabel}>{item.label}</Text>
+    </View>
+    {item.isSwitch ? (
+      <Switch
+        value={notificationsEnabled}
+        onValueChange={handleToggle}
+        thumbColor="#fff"
+        trackColor={{ false: '#d7d8da', true: '#007337' }}
+      />
+    ) : (
+      <View style={styles.arrowBox}>
+        <Image source={images.caretRightRegular} style={{ width: 16, height: 16 }} />
+      </View>
+    )}
+  </TouchableOpacity>
+))}
+
       </View>
     </ScrollView>
   );

@@ -16,8 +16,7 @@
         "foregroundImage": "./assets/images/logo-g-text.png",
         "backgroundColor": "#ffffff"
       },
-      "edgeToEdgeEnabled": true,
-      "package": "com.jayycoda.bramp"
+      "package": "com.manuelwurld.bramp"
     },
     "web": {
       "bundler": "metro",
@@ -43,7 +42,7 @@
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "d72bea37-da89-4b3f-925a-4f11d7f17f78"
+        "projectId": "853edeb7-8629-4e76-91fd-c80a783a6138"
       }
     }
   }

@@ -1,7 +1,6 @@
 import images from "@/assets/images/images";
 import { Tabs } from "expo-router";
-import { Image } from "react-native";
-import { StyleSheet } from "react-native";
+import { Image, StyleSheet } from "react-native";
 
 export default function TabLayout() {
     return (
@@ -23,46 +22,7 @@ export default function TabLayout() {
             
 >
     <Tabs.Screen
-        name="home"
-        options={{
-            headerShown: false,
-            title: 'Home',
-            tabBarIcon: ({ focused }) => (
-                <Image
-                    source={images.homeIcon} // graph icon in your local assets
-                    style={[
-                        styles.icon,
-                        { tintColor: focused ? '#007337' : '#353F46' },
-                    ]}
-                    resizeMode="contain"
-                />
-            )
-        }}
-    />
-
-
-
-<Tabs.Screen
-        name="trade/index"
-        options={{
-            headerShown: false,
-            title: 'Trade',
-            tabBarIcon: ({ focused }) => (
-                <Image
-                    source={images.tradeIcon} // graph icon in your local assets
-                    style={[
-                        styles.icon,
-                        { tintColor: focused ? '#007337' : '#353F46' },
-                    ]}
-                    resizeMode="contain"
-                />
-            )
-        }}
-    />
-
-
-<Tabs.Screen
-        name="wallet/index"
+        name="wallet"
         options={{
             headerShown: false,
             title: 'Wallet',
@@ -78,6 +38,48 @@ export default function TabLayout() {
             )
         }}
     />
+
+
+
+<Tabs.Screen
+        name="giftcards/index"
+        options={{
+            headerShown: false,
+            title: 'Giftcards',
+            tabBarIcon: ({ focused }) => (
+                <Image
+                    source={images.giftCard} // graph icon in your local assets
+                    style={[
+
+                        styles.icon,
+                        { tintColor: focused ? '#007337' : '#353F46' }
+                    ]}
+                    resizeMode="contain"
+                />
+            )
+        }}
+    />
+
+<Tabs.Screen
+        name="swap"
+        options={{
+            headerShown: false,
+            title: '',
+            tabBarIcon: ({ focused }) => (
+                <Image
+                    source={images.navFab} // graph icon in your local assets
+                    style={[
+
+                        styles.icon,
+                       {width: 56, height: 56, marginBottom: 30}
+                    ]}
+                    resizeMode="contain"
+                />
+            )
+        }}
+    />
+
+
 
 <Tabs.Screen
         name="activity/index"
@@ -99,7 +101,7 @@ export default function TabLayout() {
 
 
 <Tabs.Screen
-        name="profile/index"
+        name="profile"
         options={{
             headerShown: false,
             title: 'Profile',

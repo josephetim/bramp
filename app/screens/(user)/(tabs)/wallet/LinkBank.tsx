@@ -1,19 +1,42 @@
+import { BankSelectionModal } from '@/app/components/BankSelectionModal';
 import images from '@/assets/images/images';
-import React from 'react';
+import React, { useState } from 'react';
 import {
-  View,
+  Dimensions,
+  Image,
+  ScrollView,
+  StyleSheet,
   Text,
   TextInput,
   TouchableOpacity,
-  ScrollView,
-  StyleSheet,
-  Dimensions,
-  Image,
+  View,
 } from 'react-native';
 
 const { width } = Dimensions.get('window');
 
+interface Bank {
+  id: string;
+  name: string;
+  logo?: string;
+  color?: string;
+}
+
+interface BankSelectionModalProps {
+  visible: boolean;
+  onClose: () => void;
+  onSelectBank: (bank: Bank) => void;
+}
 const LinkBank: React.FC = () => {
+
+  const [modalVisible, setModalVisible] = useState(false);
+  const [selectedBank, setSelectedBank] = useState<Bank | null>(null);
+
+  const handleSelectBank = (bank: Bank) => {
+    setSelectedBank(bank);
+    console.log('Selected bank:', bank);
+  };
+
+
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <View style={styles.innerContainer}>
@@ -51,11 +74,11 @@ const LinkBank: React.FC = () => {
         {/* Bank Dropdown Placeholder */}
         <View style={styles.inputGroup}>
           <Text style={styles.inputLabel}>Choose bank</Text>
-          <View style={styles.dropdown}>
-            <Text style={styles.dropdownText}>Select a bank</Text>
+          <TouchableOpacity onPress={() => setModalVisible(true)}  style={styles.dropdown}>
+            <Text style={styles.dropdownText}>{selectedBank ? selectedBank.name : "Select a bank" }</Text>
             <Image style={{width: 16, height: 16}} source={images.caretDown} />
 
-          </View>
+          </TouchableOpacity>
         </View>
 
         {/* Submit Button */}
@@ -63,6 +86,12 @@ const LinkBank: React.FC = () => {
           <Text style={styles.buttonText}>Link Bank Account</Text>
         </TouchableOpacity>
       </View>
+
+      <BankSelectionModal
+              visible={modalVisible}
+              onClose={() => setModalVisible(false)}
+              onSelectBank={handleSelectBank}
+            />
     </ScrollView>
   );
 };
@@ -76,6 +105,7 @@ const styles = StyleSheet.create({
       backgroundColor: '#fff',
       paddingHorizontal: 24,
       paddingTop: 36,
+      fontFamily: 'Geist',
     },
     innerContainer: {
       flex: 1,

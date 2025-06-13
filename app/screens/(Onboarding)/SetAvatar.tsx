@@ -1,19 +1,18 @@
-import images from '@/assets/images/images';
+import { dummyApiCall } from '@/app/api/services/dummyApiCall';
+import LoadingButton from '@/app/components/PrimaryButton';
+import { useAlert } from '@/app/context/AlertContext';
+import images, { FEMALE_AVATARS, MALE_AVATARS } from '@/assets/images/images';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
-  Image,
   Dimensions,
   FlatList,
-  TouchableOpacity,
+  Image,
   Pressable,
-  ImageSourcePropType,
-  ViewStyle,
-  TextStyle,
-  ImageStyle,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View
 } from 'react-native';
 
 const { width } = Dimensions.get('window');
@@ -23,8 +22,8 @@ const avatarMale = images.avatar;
 const avatarFemale = images.avatarF;
 
 // Arrays of avatar sources
-const MALE_AVATARS: ImageSourcePropType[] = new Array(24).fill(avatarMale);
-const FEMALE_AVATARS: ImageSourcePropType[] = new Array(24).fill(avatarFemale);
+
+
 
 type GenderTabProps = {
   title: string;
@@ -68,13 +67,44 @@ const ProgressBar: React.FC = () => (
 
 const SetAvatar: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'male' | 'female'>('male');
-  const [selectedAvatar, setSelectedAvatar] = useState<number | null>(null);
+  const [selectedAvatar, setSelectedAvatar] = useState<{ gender: 'male' | 'female'; index: number } | null>(null);
+  const [loading, setLoading] = useState(false)
 
   const avatarData = activeTab === 'male' ? MALE_AVATARS : FEMALE_AVATARS;
+  const { showAlert } = useAlert();
+
+  async function handleBasicApiCall() {
+     
+    const response = await dummyApiCall(
+      setLoading,
+      showAlert,
+      {
+        delay: 3000,
+        successMessage: 'Your avatar has been set successfully',
+        successTitle: 'Avatar Set Successfully',
+        errorTitle: 'Avatar not set',
+        errorMessage: 'There was a problem setting your avatar',
+        onSuccess: () => {
+          router.push({
+             pathname: "/screens/(Onboarding)/OnboardingSuccessful",
+          });
+        }
+      }
+    );
+    
+    if (response.success) {
+      console.log('API call succeeded:', response.data);
+    }
+  }
 
   const handleSelectAvatar = (index: number) => {
-    setSelectedAvatar(index);
+    setSelectedAvatar({ gender: activeTab, index });
   };
+
+const selectedAvatarUri =
+  selectedAvatar?.gender === activeTab ? avatarData[selectedAvatar.index]?.uri : null;
+ 
+
 
   const renderHeader = () => (
     <>
@@ -114,43 +144,56 @@ const SetAvatar: React.FC = () => {
           <ProgressBar />
       <View style={{ flex: 1 }}>
         <FlatList
-          data={avatarData}
-          numColumns={Math.floor(width / 80)}
-          keyExtractor={(_, index) => index.toString()}
-          columnWrapperStyle={styles.avatarRow}
-          contentContainerStyle={styles.content}
-          showsVerticalScrollIndicator={false}
-          ListHeaderComponent={renderHeader}
-          renderItem={({ item, index }) => (
-            <Pressable
-              style={({ pressed }) => [
-                styles.avatarContainer,
-                pressed && styles.avatarPressed,
-                selectedAvatar === index && styles.selectedAvatarContainer,
-              ]}
-              onPress={() => handleSelectAvatar(index)}
-              accessibilityRole="button"
-              accessibilityLabel={`Avatar option ${index + 1}`}
-            >
-              <Image
-                source={item}
-                style={styles.avatarImage}
-                accessibilityIgnoresInvertColors
-              />
-              {selectedAvatar === index && <View style={styles.selectedIndicator} />}
-            </Pressable>
-          )}
+  data={avatarData}
+  numColumns={Math.floor(width / 80)}
+  keyExtractor={(_, index) => `${activeTab}-${index}`}
+  columnWrapperStyle={styles.avatarRow}
+  contentContainerStyle={styles.content}
+  showsVerticalScrollIndicator={false}
+  ListHeaderComponent={renderHeader}
+  renderItem={({ item, index }) => {
+    const isSelected =
+      selectedAvatar?.gender === activeTab && selectedAvatar.index === index;
+
+    return (
+      <Pressable
+        style={({ pressed }) => [
+          styles.avatarContainer,
+          pressed && styles.avatarPressed,
+          isSelected && styles.selectedAvatarContainer,
+        ]}
+        onPress={() => handleSelectAvatar(index)}
+        accessibilityRole="button"
+        accessibilityLabel={`Avatar option ${index + 1}`}
+      >
+        <Image
+          source={item}
+          style={styles.avatarImage}
+          accessibilityIgnoresInvertColors
         />
+        {isSelected && <View style={styles.selectedIndicator} />}
+      </Pressable>
+    );
+  }}
+/>
       </View>
   
       {/* Fixed CTA button at bottom */}
       <View style={styles.CTAbuttonWrapper}>
-        <TouchableOpacity style={styles.CTAbutton}
+        {/* <TouchableOpacity style={styles.CTAbutton}
         onPress={() => router.push("/screens/(Onboarding)/OnboardingSuccessful")}
         >
           <Text style={styles.text}>Finish</Text>
-        </TouchableOpacity>
+        </TouchableOpacity> */}
+
+        <LoadingButton 
+      title='Finish'
+      isEnabled={selectedAvatarUri}
+      loading={loading}
+      onPress={handleBasicApiCall}
+      />
       </View>
+      
     </View>
   );
 };
@@ -219,14 +262,14 @@ const styles = StyleSheet.create<Style>({
   },
   greenLine: {
     flex: 1,
-    height: 2,
+    height: 4,
     borderRadius: 80,
     backgroundColor: '#00aa55',
     marginHorizontal: 2,
   },
   greenLineShort: {
     width: 80,
-    height: 2,
+    height: 4,
     borderRadius: 80,
     backgroundColor: '#00aa55',
     marginLeft: 4,
@@ -305,11 +348,11 @@ const styles = StyleSheet.create<Style>({
   },
   selectedIndicator: {
     position: 'absolute',
-    right: 8,
-    top: 8,
-    width: 12,
-    height: 12,
-    borderRadius: 6,
+    right: 0,
+    top: 0,
+    width: 20,
+    height: 20,
+    borderRadius: 12,
     backgroundColor: '#00aa55',
     borderWidth: 2,
     borderColor: '#fff',

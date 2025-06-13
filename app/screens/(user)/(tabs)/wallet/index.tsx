@@ -1,17 +1,358 @@
-import images from "@/assets/images/images";
-import { Image, Text, View } from "react-native";
+import AssetList from '@/app/components/AssetList';
+import { DollarSign, RightArrow } from '@/app/components/Icons';
+import ModalFlowController from '@/app/components/ModalFlowController';
+import images from '@/assets/images/images';
+import { router } from 'expo-router';
+import React, { useState } from 'react';
+import {
+  Image,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View
+} from 'react-native';
+import { responsiveFontSize as rf, responsiveWidth as rw } from 'react-native-responsive-dimensions';
 
-const Wallet = () => {
-return (
-    <View style={{backgroundColor: "black", alignItems: "center", paddingTop: "30%"}}>
-    <Text style= {{color:"white", fontSize: 20, fontStyle: 'italic'}}>Wallet Page Coming Soon</Text>
-    <Image 
-    style={{width: "100%", height: "100%"}}
-        source={images.comingSoon}
-        resizeMode="contain"
-    />
+
+const ProfileCard = () => {
+
+
+
+  const [isBalanceHidden, setIsBalanceHidden] = useState(false)
+  const [modalActionType, setModalActionType] = useState<string | null>(null);
+
+
+  const openModalFlow = (actionType: string) => {
+    setModalActionType(actionType);
+
+  };
+  
+  const closeModalFlow = () => {
+    setModalActionType(null);
+
+  };
+
+
+  const QuickLinks = [
+    { name: "Deposit", image: images.deposit, onPress: () => openModalFlow("Deposit"), index: '1' },
+    { name: "Transfer", image: images.transferIcon, onPress: () => openModalFlow("Transfer"), index: '2' },
+    { name: "Swap", image: images.sell, onPress: () => openModalFlow("Swap"), index: '3' },
+    { name: "Gift Cards", image: images.giftCard, onPress: () => openModalFlow("Gift Cards"), index: '4' },
+    { name: "Utilities", image: images.utilities, onPress: () => openModalFlow("Utilities"), index: '5' },
+  ];
+
+
+  return (
+    
+    <View style={styles.container}>
+      {modalActionType && (
+      <ModalFlowController
+        actionType={modalActionType}
+        visible={true}
+        onClose={closeModalFlow}
+      />
+    )}
+      {/* Header */}
+      <View style={styles.header}>
+        <View style={styles.profileInfo}>
+          <Image
+            source={images.avatar}
+            style={styles.avatar}
+          />
+          <View>
+            <Text style={styles.greeting}>
+              Hello, <Text style={styles.name}>Adebayo</Text>
+            </Text>
+            <Text style={styles.username}>@adeby78</Text>
+          </View>
+        </View>
+        <View style={styles.iconContainer}>
+        <Image
+            source={images.notificationIcon}
+            style={{width: 24, height: 24}}
+          />
+        </View>
+      </View>
+
+      {/* Balance Card */}
+      <View style={styles.balanceCard}>
+        <View style={styles.balanceRow}>
+          <View style={styles.balanceIconWrapper}>
+            
+            <DollarSign small={false} />
+          </View>
+          <Text style={styles.balanceText}>{isBalanceHidden ? "*****" : "0.00"}</Text>
+          <TouchableOpacity onPress={() => setIsBalanceHidden(!isBalanceHidden)} style={styles.balanceSideIcon}>
+          <Image 
+            style={{width: 24, height: 24}}
+              source={images.hide}
+            />
+          </TouchableOpacity>
+        </View>
+        <Text style={styles.balanceLabel}>Total Portfolio Balance</Text>
+      </View>
+
+      {/* Quick Links */}
+      <View style={styles.quickLinks}>
+        <View style={styles.linksHeader}>
+          <Text style={styles.linksTitle}>Quick Links</Text>
+          <TouchableOpacity onPress={() => router.push('/screens/wallet/QuickLinks')} style={styles.viewMore}>
+            <Text style={styles.viewMoreText}>View more</Text>
+            <View style={styles.arrow}>
+            <Image
+            source={images.viewMoreArrow}
+            style={{width: 16, height: 16}}
+          />
+            </View>
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.actionsRow}>
+          {QuickLinks.map((link) => (
+            <TouchableOpacity onPress={link.onPress} key={link.index} style={styles.actionColumn}>
+              <View style={styles.actionIconWrapper}>
+              <Image 
+            style={{width: 24, height: 24}}
+              source={link.image}
+            />
+              </View>
+              <Text style={styles.actionLabel}>{link.name}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      </View>
+
+      {/* KYC Alert */}
+      <TouchableOpacity onPress={() => router.push("/screens/wallet/VerifyIdentity")}>
+      <View style={styles.kycCard}>
+        <View style={styles.kycTop}>
+          <View style={styles.kycTextBox}>
+            <Text style={styles.kycTitle}>Account Setup: 40% complete</Text>
+            <Text style={styles.kycSubtitle}>
+              Complete your KYC to activate your account
+            </Text>
+          </View>
+          <View style={styles.arrow}>
+          <RightArrow />
+          </View>
+        </View>
+        <View style={styles.progressBar}>
+          <View style={styles.progressFill} />
+        </View>
+      </View>
+      </TouchableOpacity>
+      
+      
+
+
+      {/* Asset List*/}
+          <View style={{height: '47%'}}>
+
+            <AssetList />
+          </View>
+       
+      {/* Asset List */}
+
+    
     </View>
-)
-}
+  );
+};
 
-export default Wallet
+const styles = StyleSheet.create({
+  container: {
+    padding: rw(5),
+    paddingTop: 60,
+    fontFamily: 'Geist'
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: rw(5),
+  },
+  profileInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: rw(2),
+  },
+  avatar: {
+    width: rw(8),
+    height: rw(8),
+    borderRadius: rw(50),
+  },
+  greeting: {
+    fontSize: rf(2),
+    color: '#04080b',
+  },
+  name: {
+    fontWeight: 'bold',
+  },
+  username: {
+    fontSize: rf(1.5),
+    color: '#04080b',
+  },
+  iconContainer: {
+    width: rw(6),
+    height: rw(6),
+    position: 'relative',
+  },
+  rectIcon: {
+    width: rw(5),
+    height: rw(4),
+    borderWidth: 1,
+    borderColor: '#0a0712',
+    position: 'absolute',
+    left: rw(0.5),
+    top: rw(0.5),
+  },
+  lineIcon: {
+    width: rw(2),
+    height: rw(0.8),
+    borderWidth: 1,
+    borderColor: '#0a0712',
+    position: 'absolute',
+    left: rw(2),
+    top: rw(5),
+  },
+  balanceCard: {
+
+    padding: rw(4),
+    alignItems: 'flex-start',
+    marginBottom: rw(5),
+  },
+  balanceRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: rw(3),
+    marginBottom: rw(2),
+  },
+  balanceIconWrapper: {
+    width: rw(8),
+    height: rw(8),
+    justifyContent: 'center',
+    alignItems: 'flex-start',
+  },
+  verticalBar: {
+    width: rw(3),
+    height: rw(7),
+    backgroundColor: '#0a0712',
+  },
+  balanceText: {
+    fontSize: rf(5),
+    color: '#04080b',
+  },
+  balanceSideIcon: {
+    width: rw(6),
+    height: rw(6),
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  balanceSideIconBox: {
+    width: rw(5),
+    height: rw(4),
+    backgroundColor: '#04080b',
+  },
+  balanceLabel: {
+    fontSize: rf(2),
+    color: '#04080b',
+  },
+  quickLinks: {
+    marginBottom: rw(5),
+  },
+  linksHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: rw(3),
+  },
+  linksTitle: {
+    fontSize: rf(2.2),
+    fontWeight: '600',
+    color: '#04080b',
+  },
+  viewMore: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  viewMoreText: {
+    fontSize: rf(1.8),
+    color: '#007337',
+    marginRight: 4,
+  },
+  arrow: {
+    width: rw(4),
+    height: rw(4),
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  arrowLine: {
+    width: rw(1),
+    height: rw(3),
+    backgroundColor: '#007337',
+  },
+  actionsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  actionColumn: {
+    width: rw(15),
+    alignItems: 'center',
+  },
+  actionIconWrapper: {
+    padding: rw(3),
+    backgroundColor: '#007337',
+    borderRadius: rw(50),
+    borderWidth: 0.2,
+    borderColor: '#cfd1d3',
+    marginBottom: rw(1),
+  },
+  actionIcon: {
+    width: rw(6),
+    height: rw(6),
+    backgroundColor: '#007337',
+  },
+  actionLabel: {
+    fontSize: rf(1.8),
+    color: '#04080b',
+  },
+  kycCard: {
+    padding: rw(4),
+    backgroundColor: '#faf4ed',
+    borderRadius: rw(4),
+    borderColor: '#ff6700',
+    borderWidth: 0.2,
+  },
+  kycTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: rw(2),
+  },
+  kycTextBox: {
+    flex: 1,
+    marginRight: rw(3),
+  },
+  kycTitle: {
+    fontSize: rf(2),
+    fontWeight: '600',
+    color: '#04080b',
+  },
+  kycSubtitle: {
+    fontSize: rf(1.6),
+    color: '#04080b',
+  },
+  progressBar: {
+    height: rw(2.5),
+    backgroundColor: '#fff',
+    borderRadius: rw(2),
+    borderColor: '#cfd1d3',
+    borderWidth: 0.5,
+    overflow: 'hidden',
+  },
+  progressFill: {
+    width: '40%',
+    height: '100%',
+    backgroundColor: '#ff6700',
+  },
+});
+
+export default ProfileCard;

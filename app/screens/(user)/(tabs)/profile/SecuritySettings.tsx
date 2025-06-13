@@ -1,155 +1,161 @@
-import React, { useState } from 'react';
-import { Dimensions, StyleSheet, Switch, Text, TouchableOpacity, View } from 'react-native';
+import { GoBack, RightArrow } from '@/app/components/Icons';
+import React from 'react';
+import {
+  Dimensions,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 
 const { width } = Dimensions.get('window');
 
 const SecuritySettings: React.FC = () => {
-  const [isBiometricEnabled, setIsBiometricEnabled] = useState(false);
-
-  const toggleBiometric = () => setIsBiometricEnabled(previous => !previous);
+  const [is2FAEnabled, setIs2FAEnabled] = React.useState(false);
+  const [isBiometricsEnabled, setIsBiometricsEnabled] = React.useState(false);
 
   return (
-    <View style={styles.container}>
-      <View style={styles.contentWrapper}>
-        <View style={styles.header}>
-          <View style={styles.circleIcon}>
-            <View style={styles.arrowIcon} />
-          </View>
-          <Text style={styles.headerText}>Security Settings</Text>
-          <View style={{ width: 24, height: 24 }} />
+    <ScrollView contentContainerStyle={styles.container}>
+      <View style={styles.header}>
+        <View style={styles.backButton}>
+          <GoBack />
         </View>
-
-        <View style={styles.settingsSection}>
-          {settings.map(({ title, subtitle }, index) => (
-            <TouchableOpacity
-              key={index}
-              style={styles.settingRow}
-              activeOpacity={0.7}
-            >
-              <View style={styles.textBlock}>
-                <Text style={styles.settingTitle}>{title}</Text>
-                <Text style={styles.settingSubtitle}>{subtitle}</Text>
-              </View>
-              <View style={styles.arrowSmall}>
-                <View style={styles.arrowLine} />
-              </View>
-            </TouchableOpacity>
-          ))}
-
-          <View style={styles.settingRow}>
-            <View style={styles.textBlock}>
-              <Text style={styles.settingTitle}>Turn on Biometrics</Text>
-              <Text style={styles.settingSubtitle}>Login with your face ID or fingerprint</Text>
-            </View>
-            <Switch
-              value={isBiometricEnabled}
-              onValueChange={toggleBiometric}
-              trackColor={{ false: '#D7D9DA', true: '#4CAF50' }}
-              thumbColor={isBiometricEnabled ? '#fff' : '#fff'}
-            />
-          </View>
-
-          <TouchableOpacity style={styles.deleteAccount}>
-            <Text style={styles.deleteText}>Delete Account</Text>
-          </TouchableOpacity>
-        </View>
+        <Text style={styles.title}>Security Settings</Text>
+        <View style={{ width: 24, height: 24 }} />
       </View>
+
+      <View style={styles.section}>
+        <SettingItem title="Password" subtitle="Manage your password" />
+        <SettingItem
+          title="Transaction Pin"
+          subtitle="Manage your 4-digit transaction pin"
+        />
+        <SettingItem
+          title="Two-Factor Authentication (2FA)"
+          subtitle="Secure your assets from theft with 2FA"
+          switchValue={is2FAEnabled}
+          onToggle={() => setIs2FAEnabled(!is2FAEnabled)}
+        />
+        <SettingItem
+          title="Turn on Biometrics"
+          subtitle="Login with your face ID or fingerprint"
+          switchValue={isBiometricsEnabled}
+          onToggle={() => setIsBiometricsEnabled(!isBiometricsEnabled)}
+        />
+        <TouchableOpacity style={styles.deleteContainer}>
+          <Text style={styles.deleteText}>Delete Account</Text>
+        </TouchableOpacity>
+      </View>
+    </ScrollView>
+  );
+};
+
+interface SettingItemProps {
+  title: string;
+  subtitle: string;
+  switchValue?: boolean;
+  onToggle?: () => void;
+}
+
+const SettingItem: React.FC<SettingItemProps> = ({
+  title,
+  subtitle,
+  switchValue,
+  onToggle,
+}) => {
+  return (
+    <View style={styles.itemContainer}>
+      <View style={styles.textContainer}>
+        <Text style={styles.itemTitle}>{title}</Text>
+        <Text style={styles.itemSubtitle}>{subtitle}</Text>
+      </View>
+      {typeof switchValue === 'boolean' ? (
+        <Switch
+          value={switchValue}
+          onValueChange={onToggle}
+          trackColor={{ false: '#d7d8da', true: '#4CAF50' }}
+          thumbColor={switchValue ? '#fff' : '#fff'}
+        />
+      ) : (
+        <View style={styles.arrowBox}>
+          <RightArrow />
+        </View>
+      )}
     </View>
   );
 };
 
-const settings = [
-  {
-    title: 'Password',
-    subtitle: 'Manage your password',
-  },
-  {
-    title: 'Transaction Pin',
-    subtitle: 'Manage your 4-digit transaction pin',
-  },
-  {
-    title: 'Security Question',
-    subtitle: 'Manage your security question',
-  },
-];
-
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    backgroundColor: '#fff',
-  },
-  contentWrapper: {
+    paddingVertical: 30,
+    paddingTop: 55,
     paddingHorizontal: 24,
-    paddingTop: 66,
-    gap: 40,
+    backgroundColor: '#fff',
+    flexGrow: 1,
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    marginBottom: 40,
   },
-  circleIcon: {
+  backButton: {
     width: 24,
     height: 24,
     borderRadius: 12,
-    borderWidth: 0.5,
-    borderColor: '#04080B',
+    borderWidth: 1,
+    borderColor: '#04080b',
     justifyContent: 'center',
     alignItems: 'center',
   },
-  arrowIcon: {
+  arrow: {
     width: 6,
     height: 11,
-    backgroundColor: '#04080B',
+    backgroundColor: '#04080b',
   },
-  headerText: {
+  title: {
     fontSize: 16,
     fontWeight: '500',
-    color: '#04080B',
+    color: '#04080b',
   },
-  settingsSection: {
+  section: {
     gap: 24,
   },
-  settingRow: {
+  itemContainer: {
     borderBottomWidth: 0.5,
-    borderBottomColor: '#CFD1D3',
+    borderBottomColor: '#cfd1d3',
     paddingBottom: 12,
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    alignItems: 'center',
   },
-  textBlock: {
+  textContainer: {
     gap: 4,
   },
-  settingTitle: {
+  itemTitle: {
     fontSize: 16,
     fontWeight: '500',
-    color: '#04080B',
+    color: '#04080b',
   },
-  settingSubtitle: {
+  itemSubtitle: {
     fontSize: 14,
     fontWeight: '400',
-    color: '#04080B',
+    color: '#04080b',
   },
-  arrowSmall: {
+  arrowBox: {
     width: 16,
     height: 16,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  arrowLine: {
-    width: 6,
-    height: 11,
-    backgroundColor: '#04080B',
-  },
-  deleteAccount: {
-    paddingBottom: 12,
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
+  deleteContainer: {
+    alignItems: 'flex-end',
   },
   deleteText: {
+    color: '#ff3b3b',
     fontSize: 16,
-    color: '#FF3B3B',
   },
 });
 

@@ -11,6 +11,8 @@ export default function HomeLayout() {
             <Stack.Screen name="LinkBank" options={{ headerShown: false  }} />
             <Stack.Screen name="BvnVerification" options={{  headerShown: false }} />
             <Stack.Screen name="DocumentUpload" options={{ headerShown: false }} />
+            <Stack.Screen name="QuickLinks" options={{ headerShown: false }} />
+
         </Stack>
     );
 }
