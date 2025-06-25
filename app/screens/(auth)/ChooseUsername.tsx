@@ -1,4 +1,6 @@
+import { setProfileUsername } from '@/app/api/services/authService';
 import { dummyApiCall } from '@/app/api/services/dummyApiCall';
+import checkUsernameAvailabilityApi from '@/app/api/services/usernameAvailability';
 import LoadingButton from '@/app/components/PrimaryButton';
 import { useAlert } from '@/app/context/AlertContext';
 import images from '@/assets/images/images';
@@ -20,7 +22,11 @@ const ChooseUsername = () => {
   const { width, height } = useWindowDimensions();
 
   const [username, setUsername] = useState("");
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(false);
+  const [apiResponse, setApiResponse] = useState();
+  const [isButtonEnabled, setIsButtonenabled] = useState(false);
+  const [statusMessage, setStatusMessage] = useState('')
+
   const usernameRegex = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]+$/;
 
   const isAcceptable = usernameRegex.test(username);
@@ -50,6 +56,53 @@ const ChooseUsername = () => {
     }
   }
 
+  //LIVE API 
+
+  const handleCheckUsernameAvailability = async (username: string) => {
+    if (username !== "") {
+      try {
+        setLoading(true);
+        const response = await checkUsernameAvailabilityApi(username);
+        console.log(response);
+  
+        setIsButtonenabled(response.available);
+  
+        if (response.available) {
+          setUsername(username);
+          setStatusMessage(`✅ @${username} is available`);
+        } else {
+          // Format suggestions (if any) nicely
+          const suggestions = response.suggestions?.length
+            ? `❌ @${username} is taken. Try: ${response.suggestions.map(s => `@${s}`).join(", ")}`
+            : "❌ Username not available.";
+  
+          setStatusMessage(suggestions);
+        }
+      } catch (error: any) {
+        showAlert('error', error.message || 'An unexpected error occurred', 'Verification Failed');
+      } finally {
+        setLoading(false);
+      }
+    }
+  };
+  
+
+    const handleSetUsername = async (username: string) => {
+      const dataToSend = {
+       username: username
+      }
+        try {
+          setLoading(true);
+           await setProfileUsername(dataToSend);
+           router.push("/screens/(auth)/PinSetup")
+        } catch (error: any) {
+          showAlert('error', error.message || 'An unexpected error occurred', 'Username not Set');
+        } finally {
+          setLoading(false);
+        }
+    };
+
+  
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.mainSection}>
@@ -94,14 +147,18 @@ const ChooseUsername = () => {
           <Text style={styles.inputLabel}>Username</Text>
           <View style={styles.inputWrapper}>
           <TextInput 
-          value={username}
-          onChangeText={setUsername}
+          
+          onChangeText={handleCheckUsernameAvailability}
             placeholder='Enter your username'
             placeholderTextColor={"#cfd1d3"}
           />
             <Text style={styles.atSymbol}>@</Text>
           </View>
-          <Text style={isAcceptable ? {color: "#06c170"}:{color: "#ff3b3b"}}>{isAcceptable === true ? `@${username.toLocaleLowerCase()} is available` : 'This username is not available'}</Text>
+           {/* <Text style={isButtonEnabled ? {color: "#06c170"}:{color: "#ff3b3b"}}>{isButtonEnabled === true ? `@${username.toLocaleLowerCase()} is available` : 'This username is not available'}</Text>  */}
+
+           <Text style={isButtonEnabled ? {color: "#06c170"}:{color: "#ff3b3b"}}>{statusMessage}</Text> 
+        
+
         </View>
         
 
@@ -115,13 +172,11 @@ const ChooseUsername = () => {
 
         <LoadingButton 
           loading={loading}
-          onPress={handleBasicApiCall}
+          onPress={() => handleSetUsername(username)}
           title="Continue"
-        isEnabled={isAcceptable}
+        isEnabled={isButtonEnabled}
         />
       </View>
-
-
     </SafeAreaView>
   );
 };

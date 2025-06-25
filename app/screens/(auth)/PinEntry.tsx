@@ -1,16 +1,19 @@
+import { signin } from "@/app/api/services/authService";
+import { getUserDetails } from "@/app/api/services/userService";
 import images from "@/assets/images/images";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router } from "expo-router";
-import React, { useState, useCallback } from "react";
+import React, { useCallback, useState } from "react";
 import {
-  SafeAreaView,
-  View,
-  ScrollView,
+  ActivityIndicator, Alert,
   Image,
-  Text,
+  SafeAreaView,
+  ScrollView,
   StyleSheet,
+  Text,
   TouchableOpacity,
   Vibration,
-  Alert,
+  View
 } from "react-native";
 
 // Define types for props and state
@@ -30,63 +33,95 @@ const PinEntry: React.FC<PinEntryScreenProps> = ({
   // State for the entered PIN and attempts
   const [pin, setPin] = useState<string>("");
   const [attempts, setAttempts] = useState<number>(0);
+  const [username, setUsername] = useState('')
+  const [userImage, setUserImage] = useState();
+  const [loading, setLoading] = useState(false);
+
+
 
   // Demo correct PIN - in production this would be validated against an API
   const correctPin = "123456";
 
   // Function to handle number press
   const handleNumberPress = useCallback((number: string) => {
+    if (loading) return;
     if (pin.length < pinLength) {
-      // Add the number to the PIN
       setPin((prevPin) => prevPin + number);
-      
-      // Optional: Provide haptic feedback
       Vibration.vibrate(10);
     }
-  }, [pin, pinLength]);
+  }, [pin, pinLength, loading]);
 
   // Function to handle backspace
   const handleBackspace = useCallback(() => {
+    if (loading) return;
     if (pin.length > 0) {
       setPin((prevPin) => prevPin.slice(0, -1));
-      
-      // Optional: Provide haptic feedback
       Vibration.vibrate(10);
     }
-  }, [pin]);
+  }, [pin, loading]);
+
+
 
   // Function to validate the PIN
-  const validatePin = useCallback(() => {
+  const validatePin = useCallback(async () => {
     if (pin.length === pinLength) {
-      if (pin === correctPin) {
-        // PIN is correct
-        if (onPinSuccess) {
-          onPinSuccess(pin);
+      setLoading(true);
+      try {
+        const phoneNumber = await AsyncStorage.getItem("phoneNumber");
+        const dataToSend = {
+          phonenumber: phoneNumber,
+          passwordpin: Number(pin)
+        };
+        console.log(dataToSend)
+        const response = await signin(dataToSend);
+        console.log(response)
+        if (response) {
+          router.push("/screens/wallet");
         } else {
-          Alert.alert("Success", "PIN entered correctly");
-
-           router.push("/screens/(user)/(tabs)")
+          console.log(response)
+          setAttempts((prev) => prev + 1);
+          if (attempts + 1 >= maxAttempts) {
+            Alert.alert("Account Locked", "Too many incorrect attempts. Please contact support.");
+          } else {
+            Alert.alert("Incorrect PIN", `Please try again. ${maxAttempts - attempts - 1} attempts remaining.`);
+            setPin("");
+          }
         }
-      } else {
-        // PIN is incorrect
-        setAttempts((prev) => prev + 1);
-        
-        if (attempts + 1 >= maxAttempts) {
-          Alert.alert("Account Locked", "Too many incorrect attempts. Please contact support.");
-        } else {
-          Alert.alert("Incorrect PIN", `Please try again. ${maxAttempts - attempts - 1} attempts remaining.`);
-          setPin("");
-        }
+      } catch (error) {
+        Alert.alert(""+  error );
+        setPin("");
+      } finally {
+        setLoading(false);
+        setPin("");
       }
     }
-  }, [pin, pinLength, correctPin, attempts, maxAttempts, onPinSuccess]);
+  }, [pin, pinLength, attempts, maxAttempts]);
+  
+
+  const handleGetUserInfo = async () => {
+    try {
+      const response = await getUserDetails();
+      const profile = response.data.profile;
+      setUsername(profile.firstname);
+      setUserImage(profile.avatarUrl);
+    } catch (error) {
+      console.error("Failed to fetch user info", error);
+      Alert.alert("Error", "Could not fetch user info.");
+    }
+  };
+
+  React.useEffect(() => {
+    handleGetUserInfo();
+  }, []);
 
   // Check PIN whenever it changes
   React.useEffect(() => {
+
     if (pin.length === pinLength) {
       validatePin();
+   
     }
-  }, [pin, pinLength, validatePin]);
+  }, [pin, pinLength, validatePin,]);
 
   // Function to handle sign in to another account
   const handleSignInToAnotherAccount = () => {
@@ -188,14 +223,14 @@ const PinEntry: React.FC<PinEntryScreenProps> = ({
             <View style={styles.headerContent}>
               <View style={styles.userInfoRow}>
                 <Image
-                  source={images.avatarF}
+                  source={userImage ? { uri: userImage } : images.avatar}
                   resizeMode="cover"
                   style={styles.userAvatar}
                   accessibilityIgnoresInvertColors={true}
                 />
                 <View style={styles.greetingContainer}>
                   <Text style={styles.greetingText}>
-                    Hello {userName},
+                    Hello {username},
                   </Text>
                   <Image
                     source={images.wavingEmoji}
@@ -224,6 +259,11 @@ const PinEntry: React.FC<PinEntryScreenProps> = ({
             {renderPinDots()}
           </View>
         </View>
+        
+        {loading && (
+  <ActivityIndicator size="large" color="#00AA55" style={{ marginVertical: 20 }} />
+)}
+
         
         <View style={styles.numberPadContainer}>
           {renderNumberPad()}

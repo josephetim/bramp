@@ -3,15 +3,20 @@ import ModalFlowController from '@/app/components/ModalFlowController';
 import images from '@/assets/images/images';
 import { responsiveWidth as rw } from 'react-native-responsive-dimensions';
 
+import { getIndividualBalances } from '@/app/api/services/walletService';
+import { useAlert } from '@/app/context/AlertContext';
 import { useLocalSearchParams } from 'expo-router';
-import React, { useState } from 'react';
-import { Dimensions, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, Dimensions, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 const { width, height } = Dimensions.get('window');
 
 const AssetWallet = () => {
   const [isFavourite, setIsFavourite] = useState(false);
   const [isBalanceHidden, setIsBalanceHidden] = useState(false);
+  const [balance, setBalance ] = useState()
+  const [loading, setLoading] =useState(false)
+  const [assetBalance, setAssetBalance] = useState();
+  const [usdBalance, setUsdBalance] = useState()
 
 
     const [modalActionType, setModalActionType] = useState<string | null>(null);
@@ -27,7 +32,7 @@ const AssetWallet = () => {
   
     };
   
-  () => closeModalFlow()
+  
     const QuickLinks = [
       { name: "Deposit", image: images.deposit, onPress: () => openModalFlow("Deposit"), index: '1' },
       { name: "Transfer", image: images.transferIcon, onPress: () => openModalFlow("Transfer"), index: '2' },
@@ -36,7 +41,41 @@ const AssetWallet = () => {
    
     ];
   
-  const asset = useLocalSearchParams()
+  const asset = useLocalSearchParams();
+
+  const {showAlert} = useAlert()
+
+    const handleGetBalance = async () => {
+      console.log(asset.symbol.toLowerCase())
+      // 
+
+      const dataToSend ={
+        types: [`${asset.symbol.toLowerCase()}Balance`, `${asset.symbol.toLowerCase()}BalanceUSD`]
+
+      }
+        try {
+          setLoading(true)
+          const response = await getIndividualBalances(dataToSend);
+          setBalance(response.data)
+          setAssetBalance(Object.values(response)[0])
+          setUsdBalance(Object.values(response)[1])
+          console.log(response)
+          console.log(Object.values(response)[0])
+          console.log(Object.values(response)[1])
+
+        } catch (error: any) {
+          showAlert('error', error.message || 'An unexpected error occurred', 'Pin not Set');
+        } finally {
+          setLoading(false)
+        }
+    };
+
+    useEffect (() => {
+      handleGetBalance()
+    }, [])
+
+    if (loading) return <ActivityIndicator style={{marginVertical: "70%"}} size="large" color="#007337" />;
+
   return (
     <ScrollView contentContainerStyle={styles.container}>
             {modalActionType && (
@@ -64,7 +103,7 @@ const AssetWallet = () => {
 
           <View style={styles.btcInfo}>
             <View style={styles.amountRow}>
-              <Text style={styles.amount}>{isBalanceHidden ? "******" : asset.amount}</Text>
+              <Text style={styles.amount}>{isBalanceHidden ? "******" : assetBalance}</Text>
               <Text style={styles.currency}>{asset.symbol}</Text>
               <TouchableOpacity onPress={() => setIsBalanceHidden(!isBalanceHidden)} style={styles.eyeIcon}>
                <Image style={{width: 24, height: 24}} source={isBalanceHidden ? images.showPassword : images.hide} />
@@ -76,7 +115,7 @@ const AssetWallet = () => {
                 <View style={styles.walletIcon}>
                   <DollarSign small={true} />
                 </View>
-                <Text style={styles.balanceAmount}>{asset.price.replace("$", "")}</Text>
+                <Text style={styles.balanceAmount}>{usdBalance}</Text>
               </View>
               <Text style={styles.balanceLabel}>{asset.name} Balance</Text>
             </View>

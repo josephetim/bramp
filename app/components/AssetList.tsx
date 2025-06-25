@@ -1,39 +1,70 @@
 import images from '@/assets/images/images';
 import { useRouter } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { FlatList, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { getUserDetails } from '../api/services/userService';
 import { NegativePriceChange, PositivePriceChange } from './Icons';
 
 const tabs = ['All Assets', 'Crypto', 'Fiat'];
 
-const Assets = [
-  { name: "Bitcoin", symbol: "BTC", price: "$ 103,058.64", priceChange: 4.65, type: "crypto", color: "#f7931a", icon: images.bitcoin, amount: '10' },
-  { name: "Ethereum", symbol: "ETH", price: "$ 2,562", priceChange: 0.5, type: "crypto", color: "#627eea", icon: images.ethereum, amount: '3'  },
-  { name: "Naira", symbol: "NGNB", price: "₦ 1,600", priceChange: 0, type: "fiat", color: "#008751", icon: images.naira , amount: '10,000' },
-  { name: "Solana", symbol: "SOL", price: "$ 167.4", priceChange: -0.94, type: "crypto", color: "#9945ff", icon: images.solana, amount: '0'  },
-  { name: "USD Tether", symbol: "USDT", price: "$ 1", priceChange: 0, type: "crypto", color: "#26a17b", icon: images.usdt , amount: '100'  },
-  { name: "USD Coin", symbol: "USDC", price: "$ 1", priceChange: 0, type: "crypto", color: "#2775ca", icon: images.usdc , amount: '10'  },
-  { name: "USD Tether", symbol: "USDT", price: "$ 1", priceChange: 0, type: "crypto", color: "#26a17b", icon: images.usdt },
-  { name: "Ethereum", symbol: "ETH", price: "$ 2,562", priceChange: 0.5, type: "crypto", color: "#627eea", icon: images.ethereum , amount: '3'  },
-];
+const assetIcons: Record<string, any> = {
+  btc: images.bitcoin,
+  eth: images.ethereum,
+  sol: images.solana,
+  usdt: images.usdt,
+  usdc: images.usdc,
+  ngnb: images.naira,
+};
 
-const AssetTabs = () => {
+const AssetTabs: React.FC = () => {
   const [activeTab, setActiveTab] = useState(0);
   const [isBalanceHidden, setIsBalanceHidden] = useState(false);
+  const [assets, setAssets] = useState<any[]>([]);
   const router = useRouter();
+
+  useEffect(() => {
+    const fetchAssets = async () => {
+      try {
+        const response = await getUserDetails();
+        const balances = response.data.portfolio.balances;
+        const prices = response.data.market.prices;
+        const changes = response.data.market.priceChanges10Min;
+
+        const assetList = Object.keys(balances).map((symbol) => {
+          const bal = balances[symbol];
+          const lowerSymbol = symbol.toLowerCase();
+          const change = changes?.[symbol];
+          return {
+            name: symbol,
+            symbol,
+            amount: bal.balance,
+            price: prices?.[symbol] ? `$ ${prices[symbol].toFixed(2)}` : "$ 0.00",
+            priceChange: change?.percentageChange || 0,
+            type: symbol === "NGNB" ? "fiat" : "crypto",
+            icon: assetIcons[lowerSymbol] || images.walletIcon,
+            color: lowerSymbol === 'ngnb' ? '#008751' : '#ccc',
+          };
+        });
+
+        setAssets(assetList);
+      } catch (err) {
+        console.error("Failed to fetch dashboard:", err);
+      }
+    };
+
+    fetchAssets();
+  }, []);
 
   const getFilteredAssets = () => {
     switch (activeTab) {
       case 1:
-        return Assets.filter(a => a.type === 'crypto');
+        return assets.filter(a => a.type === 'crypto');
       case 2:
-        return Assets.filter(a => a.type === 'fiat');
+        return assets.filter(a => a.type === 'fiat');
       default:
-        return Assets;
+        return assets;
     }
   };
-
-  
 
   return (
     <View style={styles.container}>
@@ -73,9 +104,14 @@ const AssetTabs = () => {
                 {isBalanceHidden ? "******" + asset.symbol : asset.price}
               </Text>
               <View style={styles.assetValueRow}>
-               {asset.priceChange < 0 ? <NegativePriceChange /> : asset.priceChange === 0 ? null : <PositivePriceChange />}
-                <Text style={[styles.assetValue, asset.priceChange < 0 ? {color: '#FF3B3B'} : asset.priceChange === 0 ? {color: "#868B90"} : {color: "#06C270"}]}>
-                    {asset.priceChange + "%"}
+                {asset.priceChange < 0 ? <NegativePriceChange /> : asset.priceChange > 0 ? <PositivePriceChange /> : null}
+                <Text style={[
+                  styles.assetValue,
+                  asset.priceChange < 0 ? { color: '#FF3B3B' } :
+                  asset.priceChange === 0 ? { color: "#868B90" } :
+                  { color: "#06C270" }
+                ]}>
+                  {asset.priceChange + "%"}
                 </Text>
               </View>
             </View>
@@ -87,6 +123,7 @@ const AssetTabs = () => {
 };
 
 export default AssetTabs;
+
 
 const styles = StyleSheet.create({
   container: {

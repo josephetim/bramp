@@ -12,9 +12,35 @@ export const signup = async (userData) => {
   }
 };
 
+export const addPasswordPin = async (userData) => {
+  try {
+    const response = await httpClient.post('/passwordpin/pin', userData);
+    return response.data;
+  } catch (error) {
+    throw handleApiError(error);
+  }
+};
+
+export const addTransactionPin = async (userData) => {
+  try {
+    const response = await httpClient.post('/add-pin/add-pin', userData);
+    return response.data;
+  } catch (error) {
+    throw handleApiError(error);
+  }
+};
+
 export const verifyOTP = async (verificationData) => {
   try {
     const response = await httpClient.post('/verify-otp/verify-otp', verificationData);
+    // console.log(response)
+    if (response.data.accessToken && response.data.refreshToken) {
+      await saveTokens(
+        response.data.accessToken,
+        response.data.refreshToken,
+        response.data.userId || response.data.user?.id
+      );
+    }
     return response.data;
   } catch (error) {
     throw handleApiError(error);
@@ -22,10 +48,46 @@ export const verifyOTP = async (verificationData) => {
 };
 
 
-export const usernameAvailability = async (verificationData) => {
+export const usernameAvailability = async (username) => {
   try {
-    const response = await httpClient.post('/verify-otp/verify-otp', verificationData);
+    const response = await httpClient.post('/usernamecheck/check-username', username);
+    //console.log(response)
+    return response.data;
+  } catch (error) {
+    throw handleApiError(error);
+  }
+};
+
+
+
+export const setProfileUsername = async (username) => {
+  try {
+    const response = await httpClient.post('username/update-username', username);
+    console.log(response)
+    return response.data;
+  } catch (error) {
+    throw handleApiError(error);
+  }
+};
+
+
+
+export const set2FA = async () => {
   
+  try {
+    const response = await httpClient.get('2FA/setup-2fa');
+    console.log(response)
+    return response.data;
+  } catch (error) {
+    throw handleApiError(error);
+  }
+};
+
+export const verify2FA = async (tokenData) => {
+  
+  try {
+    const response = await httpClient.post('2FA/verify-2fa', tokenData);
+    console.log(response)
     return response.data;
   } catch (error) {
     throw handleApiError(error);
@@ -34,7 +96,7 @@ export const usernameAvailability = async (verificationData) => {
 
 export const signin = async (credentials) => {
   try {
-    const response = await httpClient.post('/signin/signin', credentials);
+    const response = await httpClient.post('/signin/signin-pin', credentials);
     
     if (response.data.accessToken && response.data.refreshToken) {
       await saveTokens(

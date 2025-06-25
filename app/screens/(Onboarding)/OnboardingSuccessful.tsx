@@ -57,7 +57,7 @@ const OnboardingSuccessful = () => {
 
           {/* Button */}
           <TouchableOpacity style={styles.button}
-          onPress={() => router.push("/screens/(auth)/PinEntry")}
+          onPress={() => router.push("/screens/(user)/(tabs)/wallet")}
           >
             <Text style={styles.buttonText}>Start Trading</Text>
           </TouchableOpacity>

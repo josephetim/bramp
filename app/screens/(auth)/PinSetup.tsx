@@ -1,3 +1,4 @@
+import { addPasswordPin } from '@/app/api/services/authService';
 import { dummyApiCall } from '@/app/api/services/dummyApiCall';
 import { useAlert } from '@/app/context/AlertContext';
 import images from '@/assets/images/images';
@@ -48,6 +49,7 @@ const PinSetup: React.FC<PinSetupScreenProps> = ({
     handleBasicApiCall();
     // Prevent multiple navigation attempts
     setIsNavigating(true);
+    handleSetPin(completedPin)
     
     // Call the onPinComplete callback if provided
     if (onPinComplete) {
@@ -143,6 +145,33 @@ const PinSetup: React.FC<PinSetupScreenProps> = ({
         console.log('API call succeeded:', response.data);
       }
     }
+
+    //LIVE API 
+        const handleSetPin = async (pin: string) => {
+          const dataToSend = {
+            "pinType": "passwordpin", 
+            "newPin": pin,
+            "renewPin": pin
+          }
+          
+            try {
+              setLoading(true);
+              const response = await addPasswordPin(dataToSend);
+              if (response.status === 201) {
+                
+                setTimeout(() => {
+                  router.push({
+                    pathname: "/screens/(Onboarding)/SetAvatar",
+                  });
+                },2000);
+              }
+             
+            } catch (error: any) {
+              showAlert('error', error.message || 'An unexpected error occurred', 'Pin not Set');
+            } finally {
+              setLoading(false);
+            }
+        };
 
   return (
     <SafeAreaView style={styles.container}>

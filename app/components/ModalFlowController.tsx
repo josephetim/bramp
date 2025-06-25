@@ -26,7 +26,7 @@ const ModalFlowController = ({ actionType, visible, onClose, handleTokenSelect }
       openTransferModal: () => setIsTransferModalVisible(true),
       openNetworkModal: () => setIsNetworkModalVisible(true),
     });
-    onClose()
+
   };
 
  
@@ -43,6 +43,7 @@ const ModalFlowController = ({ actionType, visible, onClose, handleTokenSelect }
         isVisible={isTokenModalVisible}
       />
       <SelectNetwork
+        token= {selectedToken}
         isVisibleProps={isNetworkModalVisible}
         handleCloseModal={() => setIsNetworkModalVisible(false)}
       />

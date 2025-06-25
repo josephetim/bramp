@@ -1,5 +1,6 @@
 import { CloseIcon } from '@/app/components/Icons';
 import images from '@/assets/images/images';
+import { router, useLocalSearchParams } from 'expo-router';
 import React from 'react';
 import {
   Alert,
@@ -15,11 +16,15 @@ import {
 
 const { width } = Dimensions.get('window');
 
+
+
 const DepositScreen: React.FC = () => {
-  const walletAddress = '1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa';
+
+  const params = useLocalSearchParams();
+  // const walletAddress = '1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa';
 
   const handleCopy = () => {
-    Clipboard.setString(walletAddress);
+    Clipboard.setString(params.walletAddress);
     Alert.alert('Copied', 'Wallet address copied to clipboard');
   };
 
@@ -28,10 +33,12 @@ const DepositScreen: React.FC = () => {
     <ImageBackground source={images.depositBackground} style={styles.container}>
         
             <View style={styles.topSection}>
-               <Image 
+                <Image 
                style={{width: 250, height: 250}}
-                    source={images.qrCode}
-               />
+                    source={{uri: params.qrCode}}
+               /> 
+               {/* <QRCode value={params.walletAddress || "bramp"} size={250} /> */}
+
             </View>
        
   
@@ -39,9 +46,9 @@ const DepositScreen: React.FC = () => {
       <View style={styles.bottomSheet}>
         <View style={styles.sectionHeader}>
           <Text style={styles.title}>Deposit Bitcoin</Text>
-          <View style={styles.dotOutline}>
+          <TouchableOpacity onPress={() => router.back()} style={styles.dotOutline}>
             <CloseIcon />
-          </View>
+          </TouchableOpacity>
         </View>
 
         <View style={styles.detailsSection}>
@@ -52,13 +59,13 @@ const DepositScreen: React.FC = () => {
 
           <View style={styles.row}>
             <Text style={styles.label}>Network</Text>
-            <Text style={styles.value}>BSC (BEP20)</Text>
+            <Text style={styles.value}>{params.network}</Text>
           </View>
 
           <View style={styles.walletSection}>
             <Text style={styles.label}>Wallet Address</Text>
             <View style={styles.walletBox}>
-              <Text style={styles.walletText}>{walletAddress}</Text>
+              <Text style={styles.walletText}>{params.walletAddress}</Text>
               <TouchableOpacity style={styles.copyBtn} onPress={handleCopy}>
                 <View style={styles.copyIcon}>
                   <Image source={images.copy}  style={{width: 16, height: 16}}/>

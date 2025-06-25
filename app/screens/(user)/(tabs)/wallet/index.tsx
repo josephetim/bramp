@@ -1,11 +1,13 @@
+import { getUserDetails } from '@/app/api/services/userService';
 import AssetList from '@/app/components/AssetList';
 import { DollarSign, RightArrow } from '@/app/components/Icons';
 import ModalFlowController from '@/app/components/ModalFlowController';
 import images from '@/assets/images/images';
+import { useFocusEffect } from '@react-navigation/native';
 import { router } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  Image,
+  ActivityIndicator, FlatList, Image,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -16,10 +18,22 @@ import { responsiveFontSize as rf, responsiveWidth as rw } from 'react-native-re
 
 const ProfileCard = () => {
 
-
-
+  const [dashboardData, setDashboardData] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [isBalanceHidden, setIsBalanceHidden] = useState(false)
   const [modalActionType, setModalActionType] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const profile = dashboardData?.profile;
+  const portfolio = dashboardData?.portfolio;
+  const kyc = dashboardData?.kyc;
+
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await fetchDashboardData();
+    setRefreshing(false);
+  };
 
 
   const openModalFlow = (actionType: string) => {
@@ -29,9 +43,24 @@ const ProfileCard = () => {
   
   const closeModalFlow = () => {
     setModalActionType(null);
-
   };
 
+  const fetchDashboardData = async () => {
+    const tokenToSend = {
+      token: "093306"
+    }
+    try {
+      const response = await getUserDetails();
+     if(response) {
+        setDashboardData(response.data);
+      }
+
+    } catch (error) {
+      console.error('Error fetching dashboard:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const QuickLinks = [
     { name: "Deposit", image: images.deposit, onPress: () => openModalFlow("Deposit"), index: '1' },
@@ -41,29 +70,58 @@ const ProfileCard = () => {
     { name: "Utilities", image: images.utilities, onPress: () => openModalFlow("Utilities"), index: '5' },
   ];
 
+  useEffect(() => {
+    fetchDashboardData();
+  }, []);
+
+  
+      useFocusEffect(
+          React.useCallback(() => {
+            // Reset or reinitialize modal states here
+           closeModalFlow()
+            return () => {
+             
+            };
+          }, [])
+        );
+  
+
+  if (loading) return <ActivityIndicator style={{alignSelf: "center", justifyContent: 'center', marginVertical: '50%'}} size="large" color="#007337" />;
 
   return (
+
+    <FlatList
+  data={dashboardData?.portfolio?.balances ? Object.keys(dashboardData.portfolio.balances) : []}
+  keyExtractor={(item) => item}
+  renderItem={null} // we won't render items here, just use the AssetList below
+
+  ListHeaderComponent={
+    <>
+      {/* Everything you currently have inside the ScrollView */}
+      {/* Move all that content (profile card, balance, etc.) into this fragment */}
     
-    <View style={styles.container}>
+      <View style={styles.container}>
       {modalActionType && (
       <ModalFlowController
         actionType={modalActionType}
         visible={true}
         onClose={closeModalFlow}
+       
+        
       />
     )}
       {/* Header */}
       <View style={styles.header}>
         <View style={styles.profileInfo}>
           <Image
-            source={images.avatar}
+            source={profile?.avatarUrl ? {uri: profile.avatarUrl} : images.avatar}
             style={styles.avatar}
           />
           <View>
-            <Text style={styles.greeting}>
-              Hello, <Text style={styles.name}>Adebayo</Text>
-            </Text>
-            <Text style={styles.username}>@adeby78</Text>
+          <Text style={styles.greeting}>
+            Hello, <Text style={styles.name}>{profile?.firstname}</Text>
+          </Text>
+          <Text style={styles.username}>@{profile?.username}</Text>
           </View>
         </View>
         <View style={styles.iconContainer}>
@@ -81,8 +139,10 @@ const ProfileCard = () => {
             
             <DollarSign small={false} />
           </View>
-          <Text style={styles.balanceText}>{isBalanceHidden ? "*****" : "0.00"}</Text>
-          <TouchableOpacity onPress={() => setIsBalanceHidden(!isBalanceHidden)} style={styles.balanceSideIcon}>
+          <Text style={styles.balanceText}>
+            {isBalanceHidden ? "*****" : portfolio?.totalPortfolioBalance?.toFixed(2)}
+          </Text> 
+           <TouchableOpacity onPress={() => setIsBalanceHidden(!isBalanceHidden)} style={styles.balanceSideIcon}>
           <Image 
             style={{width: 24, height: 24}}
               source={images.hide}
@@ -127,10 +187,13 @@ const ProfileCard = () => {
       <View style={styles.kycCard}>
         <View style={styles.kycTop}>
           <View style={styles.kycTextBox}>
-            <Text style={styles.kycTitle}>Account Setup: 40% complete</Text>
-            <Text style={styles.kycSubtitle}>
+          <Text style={styles.kycTitle}>Account Setup: {kyc?.completionPercentage || 40}% complete</Text>
+          <Text style={styles.kycSubtitle}>
               Complete your KYC to activate your account
             </Text>
+
+
+
           </View>
           <View style={styles.arrow}>
           <RightArrow />
@@ -144,17 +207,40 @@ const ProfileCard = () => {
       
       
 
+{/* 
 
-      {/* Asset List*/}
           <View style={{height: '47%'}}>
 
-            <AssetList />
-          </View>
+          <AssetList 
+  balances={dashboardData?.portfolio?.balances} 
+  prices={dashboardData?.market?.prices}
+/>
+          </View> */}
        
-      {/* Asset List */}
+
 
     
     </View>
+  
+    
+    </>
+  }
+
+  ListFooterComponent={
+    <View style={{paddingHorizontal: 10}}>
+      <AssetList 
+      balances={dashboardData?.portfolio?.balances} 
+      prices={dashboardData?.market?.prices}
+    />
+    </View>
+    
+  }
+
+  refreshing={refreshing}
+  onRefresh={onRefresh}
+/>
+
+ 
   );
 };
 

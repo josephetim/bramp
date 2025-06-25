@@ -17,7 +17,7 @@ const TransferMethodCard: React.FC<TransferMethodProps> = ({isModalVisible, hand
 
     const handleUsernameTransfer = () => {
         handleModalClose();
-        router.push("/screens/(user)/(tabs)/home/TransferFiat")
+        router.push("/components/TransferFiat")
     } 
   return (
     <Modal style={styles.modal}  isVisible={isModalVisible}>

@@ -1,6 +1,7 @@
 import images from '@/assets/images/images';
 import { router } from 'expo-router';
-import React, { useState } from 'react';
+import debounce from 'lodash/debounce';
+import React, { useRef, useState } from 'react';
 import {
   Image,
   ScrollView,
@@ -11,6 +12,7 @@ import {
   View,
 } from 'react-native';
 import { heightPercentageToDP as hp, widthPercentageToDP as wp } from 'react-native-responsive-screen';
+import { searchUser } from '../api/services/userService';
 import CryptoUsenameTransferCard from './CryptoUsernameTransferCard';
 
 const users = [
@@ -18,6 +20,8 @@ const users = [
   { name: 'Adnez Brampton', username: '@adddnez', image: images.avatarF },
   { name: 'Hanna Admid', username: '@hunad', image: images.avatar },
 ];
+
+
 
 const UserListScreen: React.FC = () => {
   const [search, setSearch] = useState('');
@@ -27,18 +31,33 @@ const UserListScreen: React.FC = () => {
   const handleCloseTransferCardModal = () => setIsCryptoTransferCardVisible(false);
   const handleOpenTransferCardModal = () => setIsCryptoTransferCardVisible(true)
 
-  const handleSearch = (text: string) => {
+  const handleSearch = async (text: string) => {
     setSearch(text);
-    const filtered = users.filter((user) =>
-      user.name.toLowerCase().includes(text.toLowerCase())
-    );
-    setFilteredUsers(filtered);
+  
+    if (text.trim().length < 2) {
+      setFilteredUsers([]); // Clear if not enough characters
+      return;
+    }
+  
+    try {
+      const result = await searchUser(text.trim());
+      const mappedResult = result.map(user => ({
+        name: `${user.firstname} ${user.lastname}`,
+        username: `@${user.username}`,
+        image: { uri: user.avatarUrl || images.avatar }, // fallback if missing
+      }));
+      setFilteredUsers(mappedResult);
+    } catch (error) {
+      console.error('Search failed:', error);
+      setFilteredUsers([]);
+    }
   };
 
   const clearSearch = () => {
     setSearch('');
     setFilteredUsers(users);
   };
+  const debouncedSearch = useRef(debounce(handleSearch, 300)).current;
 
   return (
     <ScrollView style={styles.container} keyboardShouldPersistTaps="handled">
@@ -52,7 +71,7 @@ const UserListScreen: React.FC = () => {
                 style={styles.searchInput}
                 placeholder="Search user"
                 value={search}
-                onChangeText={handleSearch}
+                onChangeText={debouncedSearch}
                 placeholderTextColor="#999"
               />
             </View>
@@ -77,7 +96,9 @@ const UserListScreen: React.FC = () => {
           <View style={styles.userList}>
             {filteredUsers.map((user, index) => (
               <TouchableOpacity onPress={handleOpenTransferCardModal} key={index} style={styles.userRow}>
-                <Image source={user.image} style={styles.avatar} />
+                
+                <Image source={typeof user.image === 'string' ? { uri: user.image } : user.image} style={styles.avatar} />
+
                 <View style={styles.userInfo}>
                   <Text style={styles.userName}>{user.name}</Text>
                   <Text style={styles.userHandle}>{user.username}</Text>

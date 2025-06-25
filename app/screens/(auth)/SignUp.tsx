@@ -107,22 +107,16 @@ function isValidEmail(email: string): boolean {
   //LIVE API FUNCTION
   const handleSignup = async () => {
     // Basic validation
-    if (!email || !firstName || !lastName || !password || !confirmPassword || !phoneNumber) {
+    if (!email || !firstName || !lastName ||  !phoneNumber) {
       showAlert('error', 'Please fill in all fields');
       return;
     }
-    
-    if (password !== confirmPassword) {
-      showAlert('error', 'Passwords do not match');
-      return;
-    }
+  
 
     const dataToSend = {
       email,
       firstname: firstName,
       lastname: lastName,
-      password,
-      repassword: confirmPassword,
       phonenumber: `+${country?.callingCode[0] + phoneNumber}`
     };
     console.log(dataToSend)
@@ -131,9 +125,10 @@ function isValidEmail(email: string): boolean {
     try {
       setLoading(true);
    
-      await signup(dataToSend);
+      const response = await signup(dataToSend);
       
-      // Show success alert before navigation
+      if(response.status = 201) {
+              // Show success alert before navigation
       showAlert(
         'success', 
         'Signup successful! Please verify your phone number.',
@@ -152,6 +147,8 @@ function isValidEmail(email: string): boolean {
         });
       }, 500); // Wait 500ms to ensure alert is shown before navigating
       
+      }
+
     } catch (error: any) {
       // Show error alert instead of Alert.alert
       showAlert('error', error.message || 'An unexpected error occurred', 'Signup Failed');
@@ -285,6 +282,7 @@ function isValidEmail(email: string): boolean {
             keyboardType="phone-pad"
             value={phoneNumber}
             onChangeText={setPhoneNumber}
+            maxLength={11}
           />
         </View>
       </View>
@@ -314,7 +312,7 @@ function isValidEmail(email: string): boolean {
           title="Create Account"
           loading={loading}
           isEnabled={isCreateButtonEnabled}
-          onPress={handleBasicApiCall}
+          onPress={handleSignup}
         
         />
 

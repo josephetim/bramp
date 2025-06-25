@@ -3,8 +3,8 @@ import { router } from "expo-router";
 type TokenActionHandlers = {
     onSelectToken: (token: object) => void;
     closeTokenModal: () => void;
-    openTransferModal?: () => void;
-    openNetworkModal?: () => void;
+    openTransferModal: () => void;
+    openNetworkModal: () => void;
     handleTokenSelect?: (token: object) => void;
   };
   
@@ -20,7 +20,7 @@ type TokenActionHandlers = {
     const { onSelectToken, closeTokenModal, openTransferModal, openNetworkModal, handleTokenSelect } = handlers;
   
     onSelectToken(token);
-    closeTokenModal();
+    
   
     if (selected === 'fiat') {
       if (type === 'Deposit') {
@@ -31,9 +31,9 @@ type TokenActionHandlers = {
       
     } else if (selected === 'crypto') {
       if (type === 'Transfer') {
-        openTransferModal?.();
+        openTransferModal();
       } else if (type === 'Deposit') {
-        openNetworkModal?.();
+        openNetworkModal();
       }
       else if (type == "swap") {
         console.log( token)   

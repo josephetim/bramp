@@ -1,10 +1,10 @@
+import { verifyOTP } from "@/app/api/services/authService";
 import { dummyApiCall } from "@/app/api/services/dummyApiCall";
+import LoadingButton from "@/app/components/PrimaryButton";
 import { useAlert } from "@/app/context/AlertContext";
 import images from "@/assets/images/images";
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, useLocalSearchParams } from "expo-router";
- 
-import { verifyOTP } from "@/app/api/services/authService";
-import LoadingButton from "@/app/components/PrimaryButton";
 import React, { useEffect, useRef, useState } from "react";
 import {
   Alert,
@@ -125,8 +125,8 @@ const PhoneVerification: React.FC = () => {
     const verificationCode = code.join('');
     const dataToSend = {
       phonenumber: phone,
-      code: '123456',
-      pin_id: 'abc123xyz',
+      code: code.join(""),
+
     }
     if (verificationCode.length === 6) {
       console.log(code.join(""))
@@ -134,9 +134,15 @@ const PhoneVerification: React.FC = () => {
       
       try {
         setLoading(true);
-     
-        await verifyOTP(dataToSend);
-        
+        const response = await verifyOTP(dataToSend);
+        if (response) {
+          try {
+            await AsyncStorage.setItem('phoneNumber', phone);
+            console.log('Phone number saved');
+          } catch (error) {
+            console.error('Failed to save phone number:', error);
+          }
+        }
         // Show success alert before navigation
         showAlert(
           'success', 
@@ -144,6 +150,8 @@ const PhoneVerification: React.FC = () => {
           'Success',
           3000 // 3 seconds timeout
         );
+        
+     
         
         // Short delay to ensure the alert is visible before navigation
         setTimeout(() => {
@@ -287,7 +295,7 @@ const PhoneVerification: React.FC = () => {
           </TouchableOpacity> */}
           <LoadingButton
             title="Verify"
-            onPress={handleBasicApiCall}
+            onPress={handleVerifyCode}
             loading={loading}
             isEnabled={code.every((digit) => digit !== '')}
           />

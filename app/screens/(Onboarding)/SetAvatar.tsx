@@ -1,4 +1,5 @@
 import { dummyApiCall } from '@/app/api/services/dummyApiCall';
+import { updateAvatar } from '@/app/api/services/userService';
 import LoadingButton from '@/app/components/PrimaryButton';
 import { useAlert } from '@/app/context/AlertContext';
 import images, { FEMALE_AVATARS, MALE_AVATARS } from '@/assets/images/images';
@@ -73,6 +74,8 @@ const SetAvatar: React.FC = () => {
   const avatarData = activeTab === 'male' ? MALE_AVATARS : FEMALE_AVATARS;
   const { showAlert } = useAlert();
 
+
+  //DUMMY API
   async function handleBasicApiCall() {
      
     const response = await dummyApiCall(
@@ -96,6 +99,25 @@ const SetAvatar: React.FC = () => {
       console.log('API call succeeded:', response.data);
     }
   }
+
+  //LIVE API 
+  
+      const handleSetAvatar = async () => {
+        const dataToSend = {
+         avatarUrl: selectedAvatarUri
+        }
+          try {
+            setLoading(true);
+            console.log(dataToSend)
+             await updateAvatar(dataToSend);
+             
+             router.push("/screens/(Onboarding)/OnboardingSuccessful")
+          } catch (error: any) {
+            showAlert('error', error.message || 'An unexpected error occurred', 'Username not Set');
+          } finally {
+            setLoading(false);
+          }
+      };
 
   const handleSelectAvatar = (index: number) => {
     setSelectedAvatar({ gender: activeTab, index });
@@ -190,7 +212,7 @@ const selectedAvatarUri =
       title='Finish'
       isEnabled={selectedAvatarUri}
       loading={loading}
-      onPress={handleBasicApiCall}
+      onPress={handleSetAvatar}
       />
       </View>
       
