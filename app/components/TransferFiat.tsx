@@ -1,12 +1,16 @@
 import { GoBack } from '@/app/components/Icons';
 import images from '@/assets/images/images';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import React from 'react';
 import { Dimensions, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 const { width, height } = Dimensions.get('window');
 
 const TransferFiat: React.FC = () => {
+  const params = useLocalSearchParams();
+ const token = JSON.parse(params.token)
+
+  
   return (
     <View style={styles.container}>
       {/* Top Navigation Button */}
@@ -25,7 +29,7 @@ const TransferFiat: React.FC = () => {
         </View>
 
         <View style={styles.searchWrapper}>
-          <TouchableOpacity onPress={() => router.push("/components/SearchUsernameList")} style={styles.searchBox}>
+          <TouchableOpacity onPress={() => router.push({pathname:"/components/SearchUsernameList", params: {token: JSON.stringify(token)}})} style={styles.searchBox}>
             <View style={styles.searchIcon}>
               <Image style={{width:16, height: 16}} source={images.search} />
             </View>

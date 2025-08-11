@@ -1,24 +1,24 @@
 import { signup } from '@/app/api/services/authService';
 import { dummyApiCall } from '@/app/api/services/dummyApiCall';
 
-import { GoBack } from '@/app/components/Icons';
+import CountrySelector from '@/app/components/CountryPicker';
+import HelpModal from '@/app/components/HelpModal';
+import { GoBack, Help } from '@/app/components/Icons';
 import LoadingButton from '@/app/components/PrimaryButton';
+import StyledInput from '@/app/components/TextInputField';
 import { useAlert } from '@/app/context/AlertContext';
-import images from '@/assets/images/images';
 import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import {
   Dimensions,
-  Image,
   ScrollView,
   StatusBar,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View
 } from 'react-native';
-import CountryPicker, { Country } from 'react-native-country-picker-modal';
+import { Country } from 'react-native-country-picker-modal';
 
 const { width: screenWidth } = Dimensions.get('window');
 
@@ -39,11 +39,13 @@ export default function ResponsiveForm() {
 
 
   // Country picker states
-  const [countryCode, setCountryCode] = useState('NG');
+  const [countryCode, setCountryCode] = useState('+234');
   const [country, setCountry] = useState<Country | null>(null);
   const [withFlag, setWithFlag] = useState(true);
   const [withCallingCode, setWithCallingCode] = useState(true);
   const [visible, setVisible] = useState(false);
+  const [callingCode, setCallingCode] = useState('+234')
+  
 
   const emailRegex = /^[\w.-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
@@ -55,7 +57,7 @@ function isValidEmail(email: string): boolean {
     firstName !== "" &&
     lastName !== "" &&
     isValidEmail(email) &&
-    phoneNumber !== "" ;
+    phoneNumber.length > 9 ;
 
   const onSelect = (country: Country) => {
     setCountryCode(country.cca2);
@@ -85,7 +87,7 @@ function isValidEmail(email: string): boolean {
         delay: 3000,
         successMessage: 'Signup successful! Please verify your phone number.',
         successTitle: 'Success',
-        errorTitle: 'Signup Failed',
+        errorTitle: 'Sign Up Failed',
         errorMessage: 'There was a problem processing your request',
         onSuccess: () => {
           router.push({
@@ -117,7 +119,7 @@ function isValidEmail(email: string): boolean {
       email,
       firstname: firstName,
       lastname: lastName,
-      phonenumber: `+${country?.callingCode[0] + phoneNumber}`
+      phonenumber: `${callingCode + phoneNumber}`
     };
     console.log(dataToSend)
 
@@ -141,12 +143,12 @@ function isValidEmail(email: string): boolean {
         router.push({
           pathname: "/screens/(auth)/PhoneVerification",
           params: {
-            phone: `+${country?.callingCode[0] + phoneNumber}`,
+            phone: `${callingCode + phoneNumber}`,
             email: email,
           },
         });
       }, 500); // Wait 500ms to ensure alert is shown before navigating
-      
+
       }
 
     } catch (error: any) {
@@ -191,10 +193,11 @@ function isValidEmail(email: string): boolean {
           <View style={styles.progressBar} />
         </View>
         <View >
-          <Image 
-            style={styles.progressIcons}
-            source={images.questionMarkRound}
-          />
+          
+          <Help/>
+
+          <HelpModal />
+
         </View>
       </View>
     <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
@@ -214,10 +217,9 @@ function isValidEmail(email: string): boolean {
 
       <View style={styles.formGroup}>
         <Text style={styles.label}>First Name</Text>
-        <TextInput
+        <StyledInput
           placeholder="Enter your first name"
           placeholderTextColor="#cfd1d3"
-          style={styles.input}
           value={firstName}
           onChangeText={setFirstName}
         />
@@ -225,10 +227,9 @@ function isValidEmail(email: string): boolean {
 
       <View style={styles.formGroup}>
         <Text style={styles.label}>Last Name</Text>
-        <TextInput
+        <StyledInput
           placeholder="Enter your last name"
           placeholderTextColor="#cfd1d3"
-          style={styles.input}
           value={lastName}
           onChangeText={setLastName}
         />
@@ -236,18 +237,17 @@ function isValidEmail(email: string): boolean {
 
       <View style={styles.formGroup}>
         <Text style={styles.label}>Email Address</Text>
-        <TextInput
+        <StyledInput
           placeholder="Enter your email address"
           placeholderTextColor="#cfd1d3"
           keyboardType="email-address"
-          style={styles.input}
           value={email}
           onChangeText={setEmail}
         />
       </View>
 
       <View style={styles.phoneRow}>
-        <View style={styles.phoneCodeContainer}>
+        {/* <View style={styles.phoneCodeContainer}>
           <Text style={styles.label}>Phone No</Text>
           <TouchableOpacity
             style={styles.phoneCodeBox}
@@ -273,12 +273,12 @@ function isValidEmail(email: string): boolean {
             )}
             <Image style={styles.progressIcons} source={images.caretDown} />
           </TouchableOpacity>
-        </View>
+        </View> */}
+        <CountrySelector onSelectCountry={(country) => setCallingCode(country.dial_code)} />
 
         <View style={styles.phoneInputContainer}>
-          <TextInput
+          <StyledInput
             placeholder=""
-            style={styles.input}
             keyboardType="phone-pad"
             value={phoneNumber}
             onChangeText={setPhoneNumber}
@@ -395,14 +395,14 @@ const styles = StyleSheet.create({
   },
   input: {
     height: 56,
-    borderWidth: 1,
+    borderWidth: 0.5,
     borderColor: '#868B90',
     borderRadius: 8,
     paddingHorizontal: 16,
     fontSize: 16,
     color: '#222222',
-
   },
+
   phoneRow: {
     flexDirection: 'row',
     marginBottom: 24,

@@ -1,10 +1,10 @@
 {
   "expo": {
-    "name": "bramp",
+    "name": "Bramp",
     "slug": "bramp",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/logo-g-text.png",
+    "icon": "./assets/images/bramp-icon.png",
     "scheme": "bramp",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
@@ -13,7 +13,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/logo-g-text.png",
+        "foregroundImage": "./assets/images/bramp-icon.png",
         "backgroundColor": "#ffffff"
       },
       "package": "com.manuelwurld.bramp"
@@ -21,16 +21,16 @@
     "web": {
       "bundler": "metro",
       "output": "static",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/bramp-icon.png"
     },
     "plugins": [
       "expo-router",
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 200,
+          "image": "./assets/images/bramp-splash.png",
           "resizeMode": "contain",
+
           "backgroundColor": "#000000"
         }
       ],

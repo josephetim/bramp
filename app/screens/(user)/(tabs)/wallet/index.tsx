@@ -1,6 +1,7 @@
 import { getUserDetails } from '@/app/api/services/userService';
 import AssetList from '@/app/components/AssetList';
-import { DollarSign, RightArrow } from '@/app/components/Icons';
+import GradientCard from '@/app/components/GradientCard';
+import { DollarSign } from '@/app/components/Icons';
 import ModalFlowController from '@/app/components/ModalFlowController';
 import images from '@/assets/images/images';
 import { useFocusEffect } from '@react-navigation/native';
@@ -14,7 +15,6 @@ import {
   View
 } from 'react-native';
 import { responsiveFontSize as rf, responsiveWidth as rw } from 'react-native-responsive-dimensions';
-
 
 const ProfileCard = () => {
 
@@ -65,9 +65,8 @@ const ProfileCard = () => {
   const QuickLinks = [
     { name: "Deposit", image: images.deposit, onPress: () => openModalFlow("Deposit"), index: '1' },
     { name: "Transfer", image: images.transferIcon, onPress: () => openModalFlow("Transfer"), index: '2' },
-    { name: "Swap", image: images.sell, onPress: () => openModalFlow("Swap"), index: '3' },
-    { name: "Gift Cards", image: images.giftCard, onPress: () => openModalFlow("Gift Cards"), index: '4' },
-    { name: "Utilities", image: images.utilities, onPress: () => openModalFlow("Utilities"), index: '5' },
+    { name: "Buy/Sell", image: images.sell, onPress: () => router.push('/screens/(user)/(tabs)/swap'), index: '3' },
+    { name: "Utilities", image: images.utilities, onPress: () => router.push("/components/Utilities"), index: '4' },
   ];
 
   useEffect(() => {
@@ -79,9 +78,6 @@ const ProfileCard = () => {
           React.useCallback(() => {
             // Reset or reinitialize modal states here
            closeModalFlow()
-            return () => {
-             
-            };
           }, [])
         );
   
@@ -106,57 +102,46 @@ const ProfileCard = () => {
         actionType={modalActionType}
         visible={true}
         onClose={closeModalFlow}
-       
-        
+        closeModalFlow={closeModalFlow}
       />
     )}
-      {/* Header */}
-      <View style={styles.header}>
-        <View style={styles.profileInfo}>
-          <Image
-            source={profile?.avatarUrl ? {uri: profile.avatarUrl} : images.avatar}
-            style={styles.avatar}
-          />
-          <View>
-          <Text style={styles.greeting}>
-            Hello, <Text style={styles.name}>{profile?.firstname}</Text>
-          </Text>
-          <Text style={styles.username}>@{profile?.username}</Text>
-          </View>
-        </View>
-        <View style={styles.iconContainer}>
-        <Image
-            source={images.notificationIcon}
-            style={{width: 24, height: 24}}
-          />
-        </View>
-      </View>
 
+    
       {/* Balance Card */}
+      <GradientCard screen='assetWallet' backgroundImage={true}>
       <View style={styles.balanceCard}>
-        <View style={styles.balanceRow}>
-          <View style={styles.balanceIconWrapper}>
-            
-            <DollarSign small={false} />
-          </View>
-          <Text style={styles.balanceText}>
-            {isBalanceHidden ? "*****" : portfolio?.totalPortfolioBalance?.toFixed(2)}
-          </Text> 
-           <TouchableOpacity onPress={() => setIsBalanceHidden(!isBalanceHidden)} style={styles.balanceSideIcon}>
-          <Image 
-            style={{width: 24, height: 24}}
-              source={images.hide}
-            />
-          </TouchableOpacity>
+        <View style={[styles.balanceRow, {gap: rw(3), marginBottom: 5}]}>
+          <Text style={styles.balanceLabel}>Total Portfolio Balance</Text>
+            <TouchableOpacity onPress={() => setIsBalanceHidden(!isBalanceHidden)} style={styles.balanceSideIcon}>
+              <Image 
+                style={{width: 18, height: 18, tintColor:"white"}}
+                source={images.hide}
+                />
+            </TouchableOpacity>
         </View>
-        <Text style={styles.balanceLabel}>Total Portfolio Balance</Text>
+        <View style={styles.balanceRow}>
+         <View style={styles.balanceIconWrapper}>
+          <DollarSign color='white'  small={false} />
+         </View>
+        
+          <Text style={styles.balanceText}>
+            {isBalanceHidden ? "*****" : portfolio?.totalPortfolioBalance?.toLocaleString('en-NG', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+})}
+          </Text> 
+        </View>
+        
       </View>
+      </GradientCard>
+      
+      
 
       {/* Quick Links */}
       <View style={styles.quickLinks}>
         <View style={styles.linksHeader}>
           <Text style={styles.linksTitle}>Quick Links</Text>
-          <TouchableOpacity onPress={() => router.push('/screens/wallet/QuickLinks')} style={styles.viewMore}>
+          <TouchableOpacity onPress={() => router.push('/screens/home/QuickLinks')} style={styles.viewMore}>
             <Text style={styles.viewMoreText}>View more</Text>
             <View style={styles.arrow}>
             <Image
@@ -182,43 +167,6 @@ const ProfileCard = () => {
         </View>
       </View>
 
-      {/* KYC Alert */}
-      <TouchableOpacity onPress={() => router.push("/screens/wallet/VerifyIdentity")}>
-      <View style={styles.kycCard}>
-        <View style={styles.kycTop}>
-          <View style={styles.kycTextBox}>
-          <Text style={styles.kycTitle}>Account Setup: {kyc?.completionPercentage || 40}% complete</Text>
-          <Text style={styles.kycSubtitle}>
-              Complete your KYC to activate your account
-            </Text>
-
-
-
-          </View>
-          <View style={styles.arrow}>
-          <RightArrow />
-          </View>
-        </View>
-        <View style={styles.progressBar}>
-          <View style={styles.progressFill} />
-        </View>
-      </View>
-      </TouchableOpacity>
-      
-      
-
-{/* 
-
-          <View style={{height: '47%'}}>
-
-          <AssetList 
-  balances={dashboardData?.portfolio?.balances} 
-  prices={dashboardData?.market?.prices}
-/>
-          </View> */}
-       
-
-
     
     </View>
   
@@ -228,7 +176,8 @@ const ProfileCard = () => {
 
   ListFooterComponent={
     <View style={{paddingHorizontal: 10}}>
-      <AssetList 
+      <AssetList
+      viewType= 'balance'
       balances={dashboardData?.portfolio?.balances} 
       prices={dashboardData?.market?.prices}
     />
@@ -247,8 +196,7 @@ const ProfileCard = () => {
 const styles = StyleSheet.create({
   container: {
     padding: rw(5),
-    paddingTop: 60,
-    fontFamily: 'Geist'
+    fontFamily: 'Geist',
   },
   header: {
     flexDirection: 'row',
@@ -301,22 +249,20 @@ const styles = StyleSheet.create({
     top: rw(5),
   },
   balanceCard: {
-
-    padding: rw(4),
     alignItems: 'flex-start',
-    marginBottom: rw(5),
   },
   balanceRow: {
+    marginTop: 4,
+    justifyContent:"flex-start",
     flexDirection: 'row',
     alignItems: 'center',
-    gap: rw(3),
-    marginBottom: rw(2),
   },
+
   balanceIconWrapper: {
-    width: rw(8),
-    height: rw(8),
-    justifyContent: 'center',
+    alignContent: 'flex-start',
+    justifyContent: 'flex-start',
     alignItems: 'flex-start',
+    marginLeft: -8
   },
   verticalBar: {
     width: rw(3),
@@ -324,8 +270,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#0a0712',
   },
   balanceText: {
-    fontSize: rf(5),
-    color: '#04080b',
+    fontSize: 32,
+    fontWeight: "bold",
+    color: '#FFFFFF',
+    lineHeight: 44.8,
+    letterSpacing: -0.64
   },
   balanceSideIcon: {
     width: rw(6),
@@ -340,7 +289,7 @@ const styles = StyleSheet.create({
   },
   balanceLabel: {
     fontSize: rf(2),
-    color: '#04080b',
+    color: 'white',
   },
   quickLinks: {
     marginBottom: rw(5),

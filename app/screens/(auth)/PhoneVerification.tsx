@@ -1,6 +1,9 @@
-import { verifyOTP } from "@/app/api/services/authService";
+import { resendOTP, verifyOTP } from "@/app/api/services/authService";
 import { dummyApiCall } from "@/app/api/services/dummyApiCall";
+import HelpModal from "@/app/components/HelpModal";
+import { GoBack, Help } from "@/app/components/Icons";
 import LoadingButton from "@/app/components/PrimaryButton";
+import StyledInput from "@/app/components/TextInputField";
 import { useAlert } from "@/app/context/AlertContext";
 import images from "@/assets/images/images";
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -15,10 +18,9 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   TextInputKeyPressEventData,
   TouchableOpacity,
-  View,
+  View
 } from "react-native";
 
 const PhoneVerification: React.FC = () => {
@@ -27,7 +29,7 @@ const PhoneVerification: React.FC = () => {
   const [code, setCode] = useState<string[]>(['', '', '', '', '', '']);
   const [timer, setTimer] = useState<number>(59);
   const [isTimerActive, setIsTimerActive] = useState<boolean>(true);
-
+  const [isFocused, setIsFocused] = useState(false)
   const inputRefs = useRef<Array<RNTextInput | null>>([]);
 
   const {showAlert} = useAlert();
@@ -81,7 +83,10 @@ const PhoneVerification: React.FC = () => {
     if (!isTimerActive) {
       setTimer(59);
       setIsTimerActive(true);
-      Alert.alert("Code Resent", "A new verification code has been sent to your phone.");
+      handleResendOtp();
+      setCode(['', '', '', '', '', '']);
+      showAlert("success", "A new verification code has been sent to your phone.",  "Code Resent")
+     
     }
   };
 
@@ -123,6 +128,7 @@ const PhoneVerification: React.FC = () => {
   //LIVE API REQUEST
   const handleVerifyCode = async () => {
     const verificationCode = code.join('');
+    
     const dataToSend = {
       phonenumber: phone,
       code: code.join(""),
@@ -137,8 +143,12 @@ const PhoneVerification: React.FC = () => {
         const response = await verifyOTP(dataToSend);
         if (response) {
           try {
+            console.log(response)
             await AsyncStorage.setItem('phoneNumber', phone);
-            console.log('Phone number saved');
+
+            await AsyncStorage.setItem('pendingUserId', response.pendingUserId);
+            console.log(response)
+            console.log('Phone number saved', phone, "userID", response.pendingUserId);
           } catch (error) {
             console.error('Failed to save phone number:', error);
           }
@@ -156,7 +166,7 @@ const PhoneVerification: React.FC = () => {
         // Short delay to ensure the alert is visible before navigation
         setTimeout(() => {
           router.push({
-            pathname: "/screens/(auth)/ChooseUsername",
+            pathname: "/screens/PinSetup",
           });
         }, 500); // Wait 500ms to ensure alert is shown before navigating
         
@@ -173,6 +183,18 @@ const PhoneVerification: React.FC = () => {
       showAlert('error', "Please enter the complete 6-digit code");
     }
   };
+
+  const handleResendOtp = async () => {
+    try {
+      setLoading(true);
+      await resendOTP(phone);
+      showAlert("success", "A new verification code has been sent to your phone.", "Code Resent");
+    } catch (error: any) {
+      showAlert('error', error.message || 'An unexpected error occurred', 'Resend Failed');
+    } finally {
+      setLoading(false);
+    }
+  }
 
 
 
@@ -208,10 +230,10 @@ const PhoneVerification: React.FC = () => {
         <View style={styles.content}>
           {/* Progress Indicator */}
           <View style={styles.progressRow}>
-            <Image
-            source={images.caretLeftRound}
-              style={styles.backIcon}
-            />
+            <View style={styles.backIcon}>
+                <GoBack />
+            </View>
+           
             <View style={styles.progressContainer}>
               <View style={styles.progressActive} />
               <View style={styles.progressActive} />
@@ -219,11 +241,9 @@ const PhoneVerification: React.FC = () => {
               <View style={styles.progressInactive} />
               <View style={styles.progressInactive} />
             </View>
-            <Image
-                        source={images.questionMarkRound}
-
-              style={styles.closeIcon}
-            />
+                <Help />
+                <HelpModal />
+            
           </View>
 
           {/* Instructions */}
@@ -240,7 +260,7 @@ const PhoneVerification: React.FC = () => {
               <Text style={styles.phoneLabel}>Phone No</Text>
               <Text style={styles.phoneNumber}>{phone}</Text>
             </View>
-            <TouchableOpacity style={styles.editButton}>
+            <TouchableOpacity onPress={() => router.push("/screens/(auth)/SignUp")} style={styles.editButton}>
               <Image
                 source={images.editIcon}
                 style={styles.editIcon}
@@ -250,10 +270,11 @@ const PhoneVerification: React.FC = () => {
           </View>
 
           {/* Code Inputs */}
-          <View style={styles.codeInputContainer}>
+          <View style={[styles.codeInputContainer,  isFocused && styles.focused]}>
             {code.map((digit, index) => (
-              <TextInput
+              <StyledInput
                 key={index}
+                
                 style={styles.codeInput}
                 value={digit}
                 onChangeText={(value) => handleCodeChange(index, value)}
@@ -261,6 +282,7 @@ const PhoneVerification: React.FC = () => {
                 ref={(ref) => (inputRefs.current[index] = ref)}
                 keyboardType="number-pad"
                 maxLength={1}
+                onFocus={() => setIsFocused(true)}
                 selectTextOnFocus
               />
             ))}
@@ -403,16 +425,19 @@ const styles = StyleSheet.create({
     },
     codeInputContainer: {
       flexDirection: "row",
+      alignItems: 'center',
+      gap:2,
       justifyContent: "space-between",
       marginBottom: 24,
+
     },
     codeInput: {
       height: 48,
       flex: 1,
+      width: 40,
       borderColor: "#868B90",
       borderRadius: 8,
-      borderWidth: 1,
-      marginRight: 8,
+      borderWidth: 0.5,
       textAlign: "center",
       fontSize: 18,
       fontWeight: "500",
@@ -453,7 +478,11 @@ const styles = StyleSheet.create({
       fontSize: 16,
       fontWeight: "600",
       color: "#FFFFFF",
-    }
+    },
+    focused: {
+      borderColor: '#868B90',
+      backgroundColor: '#FFFFFF'
+    },
   });
 
 export default PhoneVerification;

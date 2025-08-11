@@ -1,3 +1,4 @@
+import { GoBack } from '@/app/components/Icons';
 import images from '@/assets/images/images';
 import { Href, router } from 'expo-router';
 import React from 'react';
@@ -7,9 +8,7 @@ const VerifyIdentity: React.FC = () => {
   return (
     <View style={styles.container}>
       <View style={styles.headerIcons}>
-        <View style={styles.circleIcon}>
-          <Image style={styles.iconSize} source={images.caretLeft} />
-        </View>
+        <GoBack />
         <View style={styles.menuIcon}>
           <Image style={styles.menuIcon} source={images.notificationIcon} />
         </View>

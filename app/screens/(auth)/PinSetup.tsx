@@ -1,12 +1,10 @@
-import { addPasswordPin } from '@/app/api/services/authService';
-import { dummyApiCall } from '@/app/api/services/dummyApiCall';
-import { useAlert } from '@/app/context/AlertContext';
+import HelpModal from '@/app/components/HelpModal';
+import { Help } from '@/app/components/Icons';
 import images from '@/assets/images/images';
 import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
  
 import {
-  Alert,
   Dimensions,
   Image,
   SafeAreaView,
@@ -46,39 +44,15 @@ const PinSetup: React.FC<PinSetupScreenProps> = ({
 
   const handlePinComplete = (completedPin: string) => {
 
-    handleBasicApiCall();
     // Prevent multiple navigation attempts
     setIsNavigating(true);
-    handleSetPin(completedPin)
-    
-    // Call the onPinComplete callback if provided
-    if (onPinComplete) {
-      onPinComplete(completedPin);
-    }
-    {/*
-    // Show a brief success visual feedback before navigating
-    setTimeout(() => {
-      // Navigate to the next screen using Expo Router
-      router.push({
-        pathname: nextRoute,
-        // Optionally pass the PIN to the next screen if needed
-        params: { 
-          pin: completedPin,
-          // You can add any other params needed for the next screen
-          fromSetup: true
-        }
-      });
-    }, 200); // Small delay for visual feedback
-
-  */}
+    router.push({pathname: '/screens/(auth)/PinSetupConfirmation', params: {pin:completedPin}})
   };
 
   const handleNumberPress = (num: string) => {
     if (pin.length < maxPinLength && !isNavigating) {
       const newPin = pin + num;
       setPin(newPin);
-      
-      // Navigation is now handled by the useEffect
     }
   };
 
@@ -120,58 +94,8 @@ const PinSetup: React.FC<PinSetupScreenProps> = ({
       </TouchableOpacity>
     );
   };
-  const { showAlert } = useAlert();
-    //DUMMY API FUNCTION
-    async function handleBasicApiCall() {
-     
-      const response = await dummyApiCall(
-        setLoading,
-        showAlert,
-        {
-          delay: 3000,
-          successMessage: 'Your pin has been set successfully',
-          successTitle: 'Pin Set Successfully',
-          errorTitle: 'Pin not set',
-          errorMessage: 'There was a problem setting your pin',
-          onSuccess: () => {
-            router.push({
-               pathname: "/screens/(Onboarding)/SetAvatar",
-            });
-          }
-        }
-      );
-      
-      if (response.success) {
-        console.log('API call succeeded:', response.data);
-      }
-    }
 
-    //LIVE API 
-        const handleSetPin = async (pin: string) => {
-          const dataToSend = {
-            "pinType": "passwordpin", 
-            "newPin": pin,
-            "renewPin": pin
-          }
-          
-            try {
-              setLoading(true);
-              const response = await addPasswordPin(dataToSend);
-              if (response.status === 201) {
-                
-                setTimeout(() => {
-                  router.push({
-                    pathname: "/screens/(Onboarding)/SetAvatar",
-                  });
-                },2000);
-              }
-             
-            } catch (error: any) {
-              showAlert('error', error.message || 'An unexpected error occurred', 'Pin not Set');
-            } finally {
-              setLoading(false);
-            }
-        };
+;
 
   return (
     <SafeAreaView style={styles.container}>
@@ -195,21 +119,9 @@ const PinSetup: React.FC<PinSetupScreenProps> = ({
               <View style={styles.progressStep} />
               <View style={styles.progressStepInactive} />
             </View>
-            <TouchableOpacity
-              onPress={() => {
-                Alert.alert(
-                  "Security PIN",
-                  "This 6-digit PIN will be used to secure your account and verify transactions."
-                );
-              }}
-              disabled={isNavigating}
-            >
-              <Image
-                source={images.questionMarkRound}
-                resizeMode="contain"
-                style={styles.closeIcon}
-              />
-            </TouchableOpacity>
+                <Help />
+                <HelpModal />
+            
           </View>
           <View style={styles.titleContainer}>
             <Text style={styles.title}>Set up your security pin</Text>

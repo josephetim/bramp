@@ -3,28 +3,39 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { ImageBackground, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import PinEntry from './screens/(auth)/PinEntry';
 
 const App = () => {
-  const [loading, setLoading] = useState(true);
-  
-  const setNumber = async () => {
-    await AsyncStorage.setItem("phonenumber", '+2348033312561')
-  }
+  const [isUserOnboarded, setIsUserOnboarded] = useState(false)
+  const [isNumberSaved, setIsNumberSaved] = useState(false)
+  const [phoneNumber, setPhoneNumber] = useState<string | null>(null);
 
   useEffect(() => {
-    const checkPhoneNumber = async () => {
-      const number = await AsyncStorage.getItem("phonenumber");
-      if (number) {
-        router.replace("/screens/(auth)/PinEntry"); // use replace to avoid back navigation
+    const fetchPhone = async () => {
+      const number = await AsyncStorage.getItem("phoneNumber");
+      const onboardedStatus = await AsyncStorage.getItem("isUserOnboarded");
+
+      setIsUserOnboarded(onboardedStatus === 'true');
+
+      if (number && number.length > 11) {
+        setPhoneNumber(number);
+        setIsNumberSaved(true);
       } else {
-         setLoading(false); 
+        setPhoneNumber(null);
+        setIsNumberSaved(false);
       }
+
+      console.log("Phone Number:", number);
+      console.log("Onboarded Status:", onboardedStatus);
+      console.log("Number Saved?:", isNumberSaved);
     };
 
-    checkPhoneNumber();
+    fetchPhone();
   }, []);
 
-  if (loading) return null;
+  if (phoneNumber && phoneNumber.length > 5) {
+    return <PinEntry />;
+  }
 
   return (
     <ImageBackground
@@ -43,23 +54,9 @@ const App = () => {
 
         <TouchableOpacity
           style={styles.secondaryButton}
-          onPress={() => router.push('/screens/(auth)/Login')}
+          onPress={() => router.push('/screens/(auth)/NewLogin')}
         >
-          <Text style={styles.secondaryText}>Login</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.secondaryButton}
-          onPress={() => router.push('/screens/(auth)/PinEntry')}
-        >
-          <Text style={styles.secondaryText}>Enter Pin</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.secondaryButton}
-          onPress={setNumber}
-        >
-          <Text style={styles.secondaryText}> Set Number</Text>
+          <Text style={styles.secondaryText}>Already have an account?</Text>
         </TouchableOpacity>
       </View>
     </ImageBackground>
@@ -67,9 +64,11 @@ const App = () => {
 };
 
 
+
 const styles = StyleSheet.create({
   background: {
     flex: 1,
+    backgroundColor:"white",
     justifyContent: 'center',
     alignItems: 'center',
     paddingTop: 40

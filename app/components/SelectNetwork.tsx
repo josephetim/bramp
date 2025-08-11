@@ -31,23 +31,36 @@ const networkOptions = {
     { name: 'BSC (BEP20)', network: 'BSC' },
   ],
   SOL: [{ name: 'Solana (SOL)', network: 'SOL' }],
+  BNB: [{name: 'Ethereum ERC20', network: 'ETH' }, {name: 'BSC (BEP20)', network: 'BSC'}],
+  TRC: [{name: 'Tron TRC20', network: 'TRX' }],
+  MATIC: [{name: 'Ethereum ERC20', network: 'ETH'}],
+  AVAX: [{name: 'BSC (BEP20)', network: 'BSC'}]
+
+
+
 };
+
+type TokenType =
+  | { code: keyof typeof networkOptions; symbol?: never }
+  | { symbol: keyof typeof networkOptions; code?: never };
 
 interface SelectNetworkProps {
   isVisibleProps: boolean;
   handleCloseModal: () => void;
-  token?: { code: keyof typeof networkOptions };
+  token?:{ code: keyof typeof networkOptions };
+  isAssetFlow: boolean;
 }
 
-const SelectNetwork: React.FC<SelectNetworkProps> = ({ isVisibleProps, token, handleCloseModal }) => {
+const SelectNetwork: React.FC<SelectNetworkProps> = ({ isVisibleProps, token, handleCloseModal, isAssetFlow }) => {
   const { showAlert } = useAlert();
   const [loadingNetwork, setLoadingNetwork] = useState<string | null>(null);
 
   const availableNetworks = useMemo(() => {
     return token?.code ? networkOptions[token.code] || [] : [];
-  }, [token]);
+  }, [token, isAssetFlow]);
 
   const handleSelectNetwork = async (network: string) => {
+
     setLoadingNetwork(network);
     const dataToSend = {
       tokenSymbol: token?.code,
@@ -60,7 +73,7 @@ const SelectNetwork: React.FC<SelectNetworkProps> = ({ isVisibleProps, token, ha
         console.log("response Address", response.data.address, "network", network)
         router.push({
           pathname: '/components/DepositCrypto',
-          params: { walletAddress: response.data.address, network, qrCode: response.data.qrCode.dataUrl },
+          params: { walletAddress: response.data.address, network, qrCode: response.data.qrCode.dataUrl, name: token?.name },
         });
       }
     } catch (error: any) {
@@ -72,7 +85,7 @@ const SelectNetwork: React.FC<SelectNetworkProps> = ({ isVisibleProps, token, ha
   };
 
   return (
-    <Modal isVisible={isVisibleProps}>
+    <Modal isVisible={isVisibleProps} onBackdropPress={handleCloseModal}>
       <View>
         <ScrollView contentContainerStyle={styles.container}>
           <View style={styles.card}>

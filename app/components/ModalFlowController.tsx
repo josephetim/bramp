@@ -1,6 +1,6 @@
 // components/ModalFlowController.tsx
 import { handleTokenSelectionAction } from '@/app/hooks/handleTokenSelectionAction';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import SelectNetwork from './SelectNetwork';
 import SelectToken from './SelectToken';
 import TransferMethodCard from './TransferMethod';
@@ -9,45 +9,71 @@ type ModalFlowProps = {
   actionType: string;
   visible: boolean;
   onClose: () => void;
-  handleTokenSelect: (token: object) => void;
+  handleTokenSelect?: (token: object) => void;
+  initialToken?: object | null;
+  isAssetFlow?: boolean;
+  closeModalFlow?: () => void; // Optional prop for closing the modal flow
 };
 
-const ModalFlowController = ({ actionType, visible, onClose, handleTokenSelect }: ModalFlowProps) => {
-  const [selectedToken, setSelectedToken] = useState<object | null>(null);
-  const [isTokenModalVisible, setIsTokenModalVisible] = useState(visible);
+const ModalFlowController = ({
+  actionType,
+  visible,
+  onClose,
+  handleTokenSelect,
+  initialToken = null,
+  isAssetFlow = false,
+  closeModalFlow = () => {},
+}: ModalFlowProps) => {
+  const [selectedToken, setSelectedToken] = useState<object | null>(initialToken);
+  const [isTokenModalVisible, setIsTokenModalVisible] = useState(!isAssetFlow && visible);
   const [isNetworkModalVisible, setIsNetworkModalVisible] = useState(false);
   const [isTransferModalVisible, setIsTransferModalVisible] = useState(false);
 
-  const handleTokenPress = (token: object, type: any, selected: any) => {
-    handleTokenSelectionAction(token, type, selected, {
-      onSelectToken: setSelectedToken,
-      handleTokenSelect: handleTokenSelect,
-      closeTokenModal: () => setIsTokenModalVisible(false),
-      openTransferModal: () => setIsTransferModalVisible(true),
-      openNetworkModal: () => setIsNetworkModalVisible(true),
-    });
-
-  };
-
- 
+  useEffect(() => {
+    if (isAssetFlow && initialToken) {
+      handleTokenSelectionAction(initialToken, actionType, 'crypto', {
+        onSelectToken: setSelectedToken,
+        closeTokenModal: () => setIsTokenModalVisible(false),
+        openTransferModal: () => setIsTransferModalVisible(true),
+        openNetworkModal: () => setIsNetworkModalVisible(true),
+        handleTokenSelect,
+        
+        closeModalFlow
+      });
+    }
+  }, [initialToken, actionType, isAssetFlow]);
 
   return (
     <>
-      <SelectToken
-        type={actionType}
-        onPress={handleTokenPress}
-        toggleModalOff={() => {
-          setIsTokenModalVisible(false);
-          onClose();
-        }}
-        isVisible={isTokenModalVisible}
-      />
+      {!isAssetFlow && (
+        <SelectToken
+          type={actionType}
+          onPress={(token, type, selected) =>
+            handleTokenSelectionAction(token, type, selected, {
+              onSelectToken: setSelectedToken,
+              handleTokenSelect,
+              closeTokenModal: () => setIsTokenModalVisible(false),
+              openTransferModal: () => setIsTransferModalVisible(true),
+              openNetworkModal: () => setIsNetworkModalVisible(true),
+            })
+          }
+          toggleModalOff={() => {
+            setIsTokenModalVisible(false);
+            onClose();
+          }}
+          isVisible={isTokenModalVisible}
+        />
+      )}
+
       <SelectNetwork
-        token= {selectedToken}
+        token={isAssetFlow ? initialToken : selectedToken}
         isVisibleProps={isNetworkModalVisible}
-        handleCloseModal={() => setIsNetworkModalVisible(false)}
+        isAssetFlow={isAssetFlow}
+        handleCloseModal={isAssetFlow ? onClose : () => setIsNetworkModalVisible(false)}
       />
+
       <TransferMethodCard
+        token={selectedToken}
         isModalVisible={isTransferModalVisible}
         handleModalClose={() => setIsTransferModalVisible(false)}
       />

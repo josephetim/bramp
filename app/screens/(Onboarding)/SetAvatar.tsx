@@ -1,8 +1,12 @@
 import { dummyApiCall } from '@/app/api/services/dummyApiCall';
 import { updateAvatar } from '@/app/api/services/userService';
+import HelpModal from '@/app/components/HelpModal';
+import { Help } from '@/app/components/Icons';
 import LoadingButton from '@/app/components/PrimaryButton';
 import { useAlert } from '@/app/context/AlertContext';
+import { useAuthStore } from '@/app/store/useAuthStore';
 import images, { FEMALE_AVATARS, MALE_AVATARS } from '@/assets/images/images';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
 import {
@@ -58,10 +62,8 @@ const ProgressBar: React.FC = () => (
       <View style={styles.greenLineShort} />
     </View>
     <View style={styles.progressDot}>
-    <Image 
-        source={images.questionMark}
-        style={{width: 16, height: 16}}
-      />
+    <Help />
+    <HelpModal />
     </View>
   </View>
 );
@@ -73,6 +75,7 @@ const SetAvatar: React.FC = () => {
 
   const avatarData = activeTab === 'male' ? MALE_AVATARS : FEMALE_AVATARS;
   const { showAlert } = useAlert();
+  const setIsUserOnboarded = useAuthStore((state) => state.setIsUserOnboarded)
 
 
   //DUMMY API
@@ -110,7 +113,7 @@ const SetAvatar: React.FC = () => {
             setLoading(true);
             console.log(dataToSend)
              await updateAvatar(dataToSend);
-             
+             await AsyncStorage.setItem("isUserOnboarded", 'true')
              router.push("/screens/(Onboarding)/OnboardingSuccessful")
           } catch (error: any) {
             showAlert('error', error.message || 'An unexpected error occurred', 'Username not Set');
@@ -164,7 +167,7 @@ const selectedAvatarUri =
   return (
     <View style={styles.container}>
           <ProgressBar />
-      <View style={{ flex: 1 }}>
+      <View style={{flex: 1}}>
         <FlatList
   data={avatarData}
   numColumns={Math.floor(width / 80)}
@@ -173,6 +176,7 @@ const selectedAvatarUri =
   contentContainerStyle={styles.content}
   showsVerticalScrollIndicator={false}
   ListHeaderComponent={renderHeader}
+  
   renderItem={({ item, index }) => {
     const isSelected =
       selectedAvatar?.gender === activeTab && selectedAvatar.index === index;
@@ -332,12 +336,12 @@ const styles = StyleSheet.create<Style>({
   },
   tabIndicatorContainer: {
     height: 2,
-    width: '100%',
+    width: '93%',
     backgroundColor: '#cfd1d3',
     position: 'relative',
   },
   tabIndicator: {
-    width: '50%',
+    width: '54%',
     height: 2,
     backgroundColor: '#00aa55',
     position: 'absolute',
@@ -346,8 +350,8 @@ const styles = StyleSheet.create<Style>({
   },
   avatarRow: {
     justifyContent: 'flex-start',
+    alignContent:'center',
     gap: 16,
-    
     marginBottom: 16,
   },
   avatarContainer: {
@@ -379,5 +383,6 @@ const styles = StyleSheet.create<Style>({
     borderWidth: 2,
     borderColor: '#fff',
   },
+
  
 });

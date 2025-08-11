@@ -45,7 +45,7 @@ const DepositScreen: React.FC = () => {
 
       <View style={styles.bottomSheet}>
         <View style={styles.sectionHeader}>
-          <Text style={styles.title}>Deposit Bitcoin</Text>
+          <Text style={styles.title}>Deposit {params.name}</Text>
           <TouchableOpacity onPress={() => router.back()} style={styles.dotOutline}>
             <CloseIcon />
           </TouchableOpacity>

@@ -9,6 +9,7 @@ import {
   StyleSheet,
   Text,
   TouchableOpacity,
+  TouchableWithoutFeedback,
   View,
 } from 'react-native';
 
@@ -64,13 +65,25 @@ const WalletScreen = () => {
     })
   ).current;
 
+      const handleTap = (evt: any) => {
+        const x = evt.nativeEvent.locationX;
+        if (x < screenWidth / 2) {
+          router.push('/screens/OnboardingII');
+  
+        } else {
+          // Right tap — go forward
+          router.push('/screens/(auth)/SignUp');
+        }
+      };
+
   return (
-    <View style={styles.container} {...panResponder.panHandlers}>
+    <TouchableWithoutFeedback onPress={handleTap}>
+            <View style={styles.container} {...panResponder.panHandlers}>
       <View style={styles.contentWrapper}>
         {/* Header Logo */}
         <View style={styles.logoContainer}>
           <Image 
-            source={images.logoBText}
+            source={images.greenLogo}
             style={styles.logoImage}
             resizeMode="contain"
           />
@@ -108,13 +121,15 @@ const WalletScreen = () => {
             >
               <Text style={styles.signUpText}>Sign Up</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.loginButton}>
+            <TouchableOpacity onPress={() => router.push("/screens/(auth)/NewLogin")} style={styles.loginButton}>
               <Text style={styles.loginText}>Log In</Text>
             </TouchableOpacity>
           </View>
         </View>
       </View>
     </View>
+    </TouchableWithoutFeedback>
+
   );
 };
 
@@ -160,13 +175,13 @@ const styles = StyleSheet.create({
   },
   dotSmall: {
     width: 8,
-    height: 8,
+    height: 6,
     borderRadius: 4,
     backgroundColor: '#04080b',
   },
   dotLong: {
     width: 40,
-    height: 8,
+    height: 6,
     borderRadius: 4,
     backgroundColor: '#04080b',
   },
@@ -214,12 +229,13 @@ const styles = StyleSheet.create({
     height: 48,
     borderRadius: 30,
     borderWidth: 1,
-    borderColor: '#0f0227',
+    borderColor: '#007337',
     justifyContent: 'center',
     alignItems: 'center',
+    backgroundColor: 'white'
   },
   loginText: {
-    color: '#0f0227',
+    color: '#007337',
     fontSize: 16,
     lineHeight: 20,
     fontWeight: '600',

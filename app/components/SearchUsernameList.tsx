@@ -1,5 +1,5 @@
 import images from '@/assets/images/images';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import debounce from 'lodash/debounce';
 import React, { useRef, useState } from 'react';
 import {
@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 import { heightPercentageToDP as hp, widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import { searchUser } from '../api/services/userService';
-import CryptoUsenameTransferCard from './CryptoUsernameTransferCard';
+import TransferCard from './TransferCard';
 
 const users = [
   { name: 'Abdulaziz Rakeem', username: '@adeby78', image: images.avatar },
@@ -25,14 +25,24 @@ const users = [
 
 const UserListScreen: React.FC = () => {
   const [search, setSearch] = useState('');
+  const [selectedUser, setSelectedUser] = useState({})
+  const params = useLocalSearchParams()
+
   const [filteredUsers, setFilteredUsers] = useState(users);
   const [isCryptoTransferCardVisible, setIsCryptoTransferCardVisible] = useState(false);
 
   const handleCloseTransferCardModal = () => setIsCryptoTransferCardVisible(false);
-  const handleOpenTransferCardModal = () => setIsCryptoTransferCardVisible(true)
+  const handleOpenTransferCardModal = (username:string, brampUsername:string, userImage: any) => {
+    setSelectedUser({username: username, brampUsername: brampUsername, userImage: userImage})
+    setIsCryptoTransferCardVisible(true)
+  }
 
   const handleSearch = async (text: string) => {
     setSearch(text);
+    const dataToSend = {
+      q: text.trim(), 
+      limit: 20
+    }
   
     if (text.trim().length < 2) {
       setFilteredUsers([]); // Clear if not enough characters
@@ -40,12 +50,19 @@ const UserListScreen: React.FC = () => {
     }
   
     try {
-      const result = await searchUser(text.trim());
-      const mappedResult = result.map(user => ({
-        name: `${user.firstname} ${user.lastname}`,
-        username: `@${user.username}`,
-        image: { uri: user.avatarUrl || images.avatar }, // fallback if missing
-      }));
+      console.log("Calling searchUser with:", text);
+      const result = await searchUser(dataToSend);
+      console.log("Result:", result);
+       const mappedResult = result.map(user => ({
+         name: `${user.firstname} ${user.lastname}`,
+         username: `@${user.username}`,
+         image: { uri: user.avatarUrl || images.avatar }, // fallback if missing
+       }));
+      // const mappedResult = users.map (user => ({
+      //   name: `${user.name}`,
+      //   username: `${user.username}`,
+      //   image: user.image
+      // }) )
       setFilteredUsers(mappedResult);
     } catch (error) {
       console.error('Search failed:', error);
@@ -57,12 +74,17 @@ const UserListScreen: React.FC = () => {
     setSearch('');
     setFilteredUsers(users);
   };
-  const debouncedSearch = useRef(debounce(handleSearch, 300)).current;
+  const debouncedSearch = useRef(
+    debounce((text: string) => {
+      handleSearch(text);
+    }, 300)
+  ).current;  
 
   return (
     <ScrollView style={styles.container} keyboardShouldPersistTaps="handled">
       <View style={styles.contentWrapper}>
-        <CryptoUsenameTransferCard handleCloseModal={handleCloseTransferCardModal} isModalVisible={isCryptoTransferCardVisible}  />
+        {/* <CryptoUsenameTransferCard handleCloseModal={handleCloseTransferCardModal} isModalVisible={isCryptoTransferCardVisible}  /> */}
+        <TransferCard user={selectedUser} asset={params.token} symbol='BTC' onClose={handleCloseTransferCardModal} isVisible={isCryptoTransferCardVisible}/>
         <View style={styles.searchRow}>
           <View style={styles.searchBox}>
             <View style={styles.searchLeft}>
@@ -71,7 +93,10 @@ const UserListScreen: React.FC = () => {
                 style={styles.searchInput}
                 placeholder="Search user"
                 value={search}
-                onChangeText={debouncedSearch}
+                onChangeText={(text) => {
+                  setSearch(text);
+                  debouncedSearch(text);
+                }}
                 placeholderTextColor="#999"
               />
             </View>
@@ -95,7 +120,7 @@ const UserListScreen: React.FC = () => {
         ) : (
           <View style={styles.userList}>
             {filteredUsers.map((user, index) => (
-              <TouchableOpacity onPress={handleOpenTransferCardModal} key={index} style={styles.userRow}>
+              <TouchableOpacity onPress={() => handleOpenTransferCardModal(user.name, user.username, user.image)} key={index} style={styles.userRow}>
                 
                 <Image source={typeof user.image === 'string' ? { uri: user.image } : user.image} style={styles.avatar} />
 

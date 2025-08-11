@@ -1,21 +1,21 @@
 import { setProfileUsername } from '@/app/api/services/authService';
 import { dummyApiCall } from '@/app/api/services/dummyApiCall';
 import checkUsernameAvailabilityApi from '@/app/api/services/usernameAvailability';
+import HelpModal from '@/app/components/HelpModal';
+import { GoBack, Help } from '@/app/components/Icons';
 import LoadingButton from '@/app/components/PrimaryButton';
+import StyledInput from '@/app/components/TextInputField';
 import { useAlert } from '@/app/context/AlertContext';
-import images from '@/assets/images/images';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
 import {
-  Image,
   Platform,
   SafeAreaView,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   useWindowDimensions,
-  View,
+  View
 } from 'react-native';
 
 const ChooseUsername = () => {
@@ -59,7 +59,11 @@ const ChooseUsername = () => {
   //LIVE API 
 
   const handleCheckUsernameAvailability = async (username: string) => {
-    if (username !== "") {
+    if (username.trim() === "" ){
+      return 
+    }
+
+    if (username.trim() !== "") {
       try {
         setLoading(true);
         const response = await checkUsernameAvailabilityApi(username);
@@ -69,12 +73,12 @@ const ChooseUsername = () => {
   
         if (response.available) {
           setUsername(username);
-          setStatusMessage(`✅ @${username} is available`);
+          setStatusMessage(` @${username} is available`);
         } else {
           // Format suggestions (if any) nicely
           const suggestions = response.suggestions?.length
-            ? `❌ @${username} is taken. Try: ${response.suggestions.map(s => `@${s}`).join(", ")}`
-            : "❌ Username not available.";
+            ? ` @${username} is taken. Try: ${response.suggestions.map(s => `@${s}`).join(", ")}`
+            : " This username is not available.";
   
           setStatusMessage(suggestions);
         }
@@ -94,7 +98,7 @@ const ChooseUsername = () => {
         try {
           setLoading(true);
            await setProfileUsername(dataToSend);
-           router.push("/screens/(auth)/PinSetup")
+           router.push("/screens/(Onboarding)/SetAvatar")
         } catch (error: any) {
           showAlert('error', error.message || 'An unexpected error occurred', 'Username not Set');
         } finally {
@@ -110,11 +114,7 @@ const ChooseUsername = () => {
         <View style={styles.progressContainer}>
           <TouchableOpacity onPress={() => router}>
           <View style={styles.circle}>
-            <Image
-              source={images.caretLeft}
-              style={styles.icon}
-              resizeMode="contain"
-            />
+            <GoBack />
           </View>
           </TouchableOpacity>
           
@@ -126,11 +126,9 @@ const ChooseUsername = () => {
             <View style={styles.barEmpty} />
           </View>
           <View style={styles.circle}>
-            <Image
-            source={images.questionMark}        
-            style={styles.icon}
-              resizeMode="contain"
-            />
+                <Help />
+                <HelpModal />
+            
           </View>
         </View>
 
@@ -145,14 +143,15 @@ const ChooseUsername = () => {
         {/* Input Field */}
         <View style={styles.inputContainer}>
           <Text style={styles.inputLabel}>Username</Text>
-          <View style={styles.inputWrapper}>
-          <TextInput 
-          
-          onChangeText={handleCheckUsernameAvailability}
-            placeholder='Enter your username'
-            placeholderTextColor={"#cfd1d3"}
+          <View >
+
+          <StyledInput 
+              onChangeText={handleCheckUsernameAvailability}
+              placeholder='Enter your username'
+              placeholderTextColor={"#cfd1d3"}
+              suffix = {<Text style={styles.atSymbol}>@</Text>}
           />
-            <Text style={styles.atSymbol}>@</Text>
+            
           </View>
            {/* <Text style={isButtonEnabled ? {color: "#06c170"}:{color: "#ff3b3b"}}>{isButtonEnabled === true ? `@${username.toLocaleLowerCase()} is available` : 'This username is not available'}</Text>  */}
 
@@ -202,9 +201,7 @@ const styles = StyleSheet.create({
     circle: {
       width: 28,
       height: 28,
-      borderRadius: 14,
-      borderWidth: 0.5,
-      borderColor: '#04080b',
+
       justifyContent: 'center',
       alignItems: 'center',
     },

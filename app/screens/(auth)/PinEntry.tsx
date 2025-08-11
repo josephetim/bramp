@@ -1,14 +1,14 @@
 import { signin } from "@/app/api/services/authService";
 import { getUserDetails } from "@/app/api/services/userService";
+import { useAlert } from "@/app/context/AlertContext";
 import images from "@/assets/images/images";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import React, { useCallback, useState } from "react";
 import {
-  ActivityIndicator, Alert,
+  ActivityIndicator,
   Image,
   SafeAreaView,
-  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -23,12 +23,9 @@ interface PinEntryScreenProps {
   pinLength?: number;
   userName?: string;
 }
-
 const PinEntry: React.FC<PinEntryScreenProps> = ({
-  onPinSuccess,
   maxAttempts = 3,
   pinLength = 6,
-  userName = "Juliet",
 }) => {
   // State for the entered PIN and attempts
   const [pin, setPin] = useState<string>("");
@@ -36,11 +33,11 @@ const PinEntry: React.FC<PinEntryScreenProps> = ({
   const [username, setUsername] = useState('')
   const [userImage, setUserImage] = useState();
   const [loading, setLoading] = useState(false);
+  const [phoneNumber, setPhoneNumber] = useState("")
+  const params = useLocalSearchParams()
 
+  const {showAlert} = useAlert()
 
-
-  // Demo correct PIN - in production this would be validated against an API
-  const correctPin = "123456";
 
   // Function to handle number press
   const handleNumberPress = useCallback((number: string) => {
@@ -61,38 +58,47 @@ const PinEntry: React.FC<PinEntryScreenProps> = ({
   }, [pin, loading]);
 
 
-
   // Function to validate the PIN
   const validatePin = useCallback(async () => {
+    const storedNumber = await AsyncStorage.getItem("phoneNumber");
+    console.log(storedNumber)
+
     if (pin.length === pinLength) {
+
       setLoading(true);
       try {
-        const phoneNumber = await AsyncStorage.getItem("phoneNumber");
+        console.log("params:", params.phoneNumber)
         const dataToSend = {
-          phonenumber: phoneNumber,
+          phonenumber: params.phoneNumber || storedNumber,
           passwordpin: Number(pin)
         };
         console.log(dataToSend)
         const response = await signin(dataToSend);
         console.log(response)
         if (response) {
-          router.push("/screens/wallet");
+
+          await AsyncStorage.setItem('phoneNumber', dataToSend.phonenumber);
+          const savedNumber = await AsyncStorage.getItem("phoneNumber");
+          console.log("Saved Number:", dataToSend.phonenumber )
+          console.log("Gotten Number:", savedNumber)
+          router.replace("/screens/(user)/(tabs)/home");
+          await AsyncStorage.setItem("isUserOnboarded", 'true')
+          
         } else {
           console.log(response)
           setAttempts((prev) => prev + 1);
           if (attempts + 1 >= maxAttempts) {
-            Alert.alert("Account Locked", "Too many incorrect attempts. Please contact support.");
+            showAlert("error","Too many incorrect attempts. Please contact support.",  "Account Locked", );
           } else {
-            Alert.alert("Incorrect PIN", `Please try again. ${maxAttempts - attempts - 1} attempts remaining.`);
+            showAlert("error", `Please try again. ${maxAttempts - attempts - 1} attempts remaining.`,"Incorrect PIN", );
             setPin("");
           }
         }
       } catch (error) {
-        Alert.alert(""+  error );
+        showAlert("error", `${error.message}`, 'Failed to Login')
         setPin("");
       } finally {
         setLoading(false);
-        setPin("");
       }
     }
   }, [pin, pinLength, attempts, maxAttempts]);
@@ -106,7 +112,6 @@ const PinEntry: React.FC<PinEntryScreenProps> = ({
       setUserImage(profile.avatarUrl);
     } catch (error) {
       console.error("Failed to fetch user info", error);
-      Alert.alert("Error", "Could not fetch user info.");
     }
   };
 
@@ -125,8 +130,7 @@ const PinEntry: React.FC<PinEntryScreenProps> = ({
 
   // Function to handle sign in to another account
   const handleSignInToAnotherAccount = () => {
-    Alert.alert("Sign In", "Redirecting to sign in page...");
-    // Implementation would depend on your navigation setup
+    router.replace("/screens/(auth)/NewLogin")
   };
 
   // Render PIN indicator dots
@@ -217,7 +221,7 @@ const PinEntry: React.FC<PinEntryScreenProps> = ({
 
   return (
     <SafeAreaView style={styles.container}>
-      <ScrollView style={styles.scrollView} contentContainerStyle={styles.scrollViewContent}>
+      <View style={styles.scrollView} >
         <View style={styles.mainContent}>
           <View style={styles.headerSection}>
             <View style={styles.headerContent}>
@@ -268,7 +272,7 @@ const PinEntry: React.FC<PinEntryScreenProps> = ({
         <View style={styles.numberPadContainer}>
           {renderNumberPad()}
         </View>
-      </ScrollView>
+      </View>
     </SafeAreaView>
   );
 };
@@ -363,9 +367,11 @@ const styles = StyleSheet.create({
     backgroundColor: "#F7F7F7",
     paddingVertical: 24,
     paddingHorizontal: 20,
-    marginBottom: 21,
     marginHorizontal: 1,
+    position:'absolute',
     borderRadius: 8,
+    width: "100%",
+    bottom: 0,
   },
   numberRow: {
     flexDirection: "row",

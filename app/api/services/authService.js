@@ -14,7 +14,7 @@ export const signup = async (userData) => {
 
 export const addPasswordPin = async (userData) => {
   try {
-    const response = await httpClient.post('/passwordpin/pin', userData);
+    const response = await httpClient.post('/passwordpin/password-pin', userData);
     return response.data;
   } catch (error) {
     throw handleApiError(error);
@@ -106,6 +106,17 @@ export const signin = async (credentials) => {
       );
     }
     
+    return response.data;
+  } catch (error) {
+    throw handleApiError(error);
+  }
+};
+
+export const resendOTP = async (phoneNumber) => {
+  
+  try {
+    const response = await httpClient.post('/resend-otp/resend-otp', { phoneNumber });
+    console.log(response)
     return response.data;
   } catch (error) {
     throw handleApiError(error);

@@ -1,0 +1,365 @@
+import { addPasswordPin } from '@/app/api/services/authService';
+import { Help } from '@/app/components/Icons';
+import { useAlert } from '@/app/context/AlertContext';
+import images from '@/assets/images/images';
+import { router } from 'expo-router';
+import React, { useEffect, useState } from 'react';
+ 
+import HelpModal from '@/app/components/HelpModal';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useLocalSearchParams } from 'expo-router';
+import {
+  ActivityIndicator,
+  Dimensions,
+  Image,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View
+} from 'react-native';
+
+interface PinSetupScreenProps {
+  onPinComplete?: (pin: string) => void;
+  nextRoute?: string;
+}
+
+const { width } = Dimensions.get('window');
+
+
+
+
+const PinSetupConfirmation: React.FC<PinSetupScreenProps> = ({ 
+  onPinComplete,
+  // Default next route if not specified
+  nextRoute = '/screens/(Onboarding)/SetAvatar'
+}) => {
+  const [pin, setPin] = useState<string>('');
+  const [isNavigating, setIsNavigating] = useState<boolean>(false);
+  const [loading, setLoading] = useState(false)
+  const maxPinLength = 6;
+  const params = useLocalSearchParams()
+
+  // Handle auto-navigation when PIN is complete
+  useEffect(() => {
+    if (pin.length === maxPinLength && !isNavigating) {
+      handlePinComplete(pin);
+    }
+  }, [pin]);
+
+  const handlePinComplete = (completedPin: string) => {
+    setIsNavigating(true);
+    handleSetPin(completedPin)
+  
+  };
+
+  const handleNumberPress = (num: string) => {
+    if (pin.length < maxPinLength && !isNavigating) {
+      const newPin = pin + num;
+      setPin(newPin);
+      
+      // Navigation is now handled by the useEffect
+    }
+  };
+
+  const handleBackspace = () => {
+    if (pin.length > 0 && !isNavigating) {
+      setPin(pin.slice(0, -1));
+    }
+  };
+
+  const renderPinDots = () => {
+    const dots = [];
+    for (let i = 0; i < maxPinLength; i++) {
+      const isActive = i < pin.length;
+      dots.push(
+        <View
+          key={i}
+          style={[
+            styles.pinDot,
+            isActive ? styles.pinDotActive : styles.pinDotInactive,
+            i < maxPinLength - 1 ? { marginRight: 12 } : null
+          ]}
+        />
+      );
+    }
+    return dots;
+  };
+
+  const renderNumberButton = (number: string) => {
+    return (
+      <TouchableOpacity
+        style={[
+          styles.numberButton,
+          isNavigating && styles.disabledButton
+        ]}
+        onPress={() => handleNumberPress(number)}
+        disabled={isNavigating}
+      >
+        <Text style={styles.numberText}>{number}</Text>
+      </TouchableOpacity>
+    );
+  };
+  const { showAlert } = useAlert();
+
+
+    //LIVE API 
+        const handleSetPin = async (pin: string) => {
+          setLoading(true)
+          const pendingUserId = await AsyncStorage.getItem("pendingUserId");
+
+          if(params.pin !== pin){
+            showAlert("error", "Your passwords do not match", 'Passwords Mismatch')
+            router.replace("/screens/PinSetup")
+            return
+          }
+          console.log(pendingUserId)
+          const dataToSend = {
+            "pendingUserId": pendingUserId, 
+            "newPin": pin,
+            "renewPin": pin
+          }
+          console.log (dataToSend)
+          
+            try {
+              setLoading(true);
+              const response = await addPasswordPin(dataToSend);
+              console.log(response)
+                
+                setTimeout(() => {
+                  router.push({
+                    pathname: "/screens/(auth)/ChooseUsername",
+                  });
+                },2000);
+              
+             
+            } catch (error: any) {
+              showAlert('error', error.message || 'An unexpected error occurred', 'Pin not Set');
+              router.replace("/screens/PinSetup")
+              console.log(error)
+
+            } finally {
+              setLoading(false);
+            }
+        };
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <ScrollView style={styles.scrollView} contentContainerStyle={styles.contentContainer}>
+        <View style={styles.header}>
+          <View style={styles.progressContainer}>
+            <TouchableOpacity 
+              onPress={() => router.back()}
+              disabled={isNavigating}
+            >
+              <Image
+                source={images.caretLeftRound}
+                resizeMode="contain"
+                style={styles.backIcon}
+              />
+            </TouchableOpacity>
+            <View style={styles.progressBar}>
+              <View style={styles.progressStep} />
+              <View style={styles.progressStep} />
+              <View style={styles.progressStep} />
+              <View style={styles.progressStep} />
+              <View style={styles.progressStepInactive} />
+            </View>
+                <Help />
+                <HelpModal />
+
+            
+          </View>
+          <View style={styles.titleContainer}>
+            <Text style={styles.title}>Confirm your security pin</Text>
+            <Text style={styles.subtitle}>Re-enter your 6-digit pin for confirmation</Text>
+          </View>
+        </View>
+
+        <View style={styles.pinDotsContainer}>
+          {loading ?   <ActivityIndicator /> : renderPinDots()}
+          
+        
+        </View>
+
+        <View style={styles.keypad}>
+          <View style={styles.keypadRow}>
+            {renderNumberButton('1')}
+            {renderNumberButton('2')}
+            {renderNumberButton('3')}
+          </View>
+          <View style={styles.keypadRow}>
+            {renderNumberButton('4')}
+            {renderNumberButton('5')}
+            {renderNumberButton('6')}
+          </View>
+          <View style={styles.keypadRow}>
+            {renderNumberButton('7')}
+            {renderNumberButton('8')}
+            {renderNumberButton('9')}
+          </View>
+          <View style={styles.keypadRow}>
+            <View style={styles.emptyButton} />
+            {renderNumberButton('0')}
+            <TouchableOpacity 
+              style={[
+                styles.backspaceButton,
+                isNavigating && styles.disabledButton
+              ]} 
+              onPress={handleBackspace}
+              disabled={isNavigating}
+            >
+              <Image
+                source={images.caretLeftRegular}
+                resizeMode="contain"
+                style={styles.backspaceIcon}
+              />
+            </TouchableOpacity>
+          </View>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: "#FFFFFF",
+  },
+  scrollView: {
+    flex: 1,
+  },
+  contentContainer: {
+    flexGrow: 1,
+    paddingHorizontal: 24,
+  },
+  header: {
+    marginTop: 55,
+    marginBottom: 40,
+  },
+  progressContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  backIcon: {
+    width: 24,
+    height: 24,
+    marginRight: 16,
+  },
+  progressBar: {
+    flexDirection: 'row',
+    flex: 1,
+  },
+  progressStep: {
+    width: 38,
+    height: 4,
+    backgroundColor: "#00AA55",
+    borderRadius: 80,
+    marginRight: 8,
+  },
+  progressStepInactive: {
+    width: 38,
+    height: 4,
+    backgroundColor: "#D9F3E3",
+    borderRadius: 80,
+  },
+  closeIcon: {
+    width: 24,
+    height: 24,
+    marginLeft: 16,
+  },
+  titleContainer: {
+    marginTop: 20,
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#04080B',
+    marginBottom: 8,
+  },
+  subtitle: {
+    fontSize: 16,
+    color: '#6B7280',
+  },
+  pinDotsContainer: {
+    flexDirection: 'row',
+    justifyContent:'flex-start',
+    marginBottom: 40,
+    backgroundColor: "#F2F2F3",
+    width: 146,
+    borderRadius: 12,
+    paddingHorizontal: 11,
+    paddingVertical: 13
+  },
+  pinDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+  },
+  pinDotActive: {
+    backgroundColor: '#04080B',
+  },
+  pinDotInactive: {
+    backgroundColor: '#CFD1D3',
+  },
+  keypad: {
+    backgroundColor: '#F7F7F7',
+    paddingVertical: 24,
+    borderRadius: 8,
+    marginTop: 20,
+    width: width,
+    position: "absolute",
+    bottom: 0,
+  },
+  keypadRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: 40,
+    marginBottom: 16,
+  },
+  numberButton: {
+    width: 80,
+    height: 64,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 12,
+    backgroundColor: '#FAFFFC',
+    borderColor: "#CFD1D3",
+    // Add press feedback
+    elevation: 0,
+    borderWidth: 0.5,
+  },
+  numberText: {
+    fontSize: 24,
+    fontWeight: '500',
+    color: '#04080B',
+  },
+  emptyButton: {
+    width: 80,
+    height: 64,
+  },
+  backspaceButton: {
+    width: 80,
+    height: 64,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 12,
+    backgroundColor: '#FAFFFC',
+    borderColor: "#CFD1D3",
+    // Add press feedback
+    elevation: 0,
+    borderWidth: 0.5,
+  },
+  backspaceIcon: {
+    width: 24,
+    height: 24,
+  },
+  disabledButton: {
+    opacity: 0.5,
+  },
+});
+
+export default PinSetupConfirmation;

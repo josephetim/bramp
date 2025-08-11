@@ -67,6 +67,7 @@ const Wallet = () => {
         actionType={modalActionType}
         visible={true}
         onClose={closeModalFlow}
+        closeModalFlow={closeModalFlow}
       />
     )}
       <View style={styles.section}>

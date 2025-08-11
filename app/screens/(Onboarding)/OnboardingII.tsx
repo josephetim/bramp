@@ -9,6 +9,7 @@ import {
   StyleSheet,
   Text,
   TouchableOpacity,
+  TouchableWithoutFeedback,
   View
 } from 'react-native';
 
@@ -16,6 +17,7 @@ const { width, height } = Dimensions.get('window');
 
 const OnboardingScreen: React.FC = () => {
   const pan = useRef(new Animated.ValueXY()).current;
+  const { width: SCREEN_WIDTH, height } = Dimensions.get('window');
 
   const panResponder = useRef(
     PanResponder.create({
@@ -62,8 +64,21 @@ const OnboardingScreen: React.FC = () => {
     })
   ).current;
 
+
+    const handleTap = (evt: any) => {
+      const x = evt.nativeEvent.locationX;
+      if (x < SCREEN_WIDTH / 2) {
+        router.push('/screens/OnboardingI');
+
+      } else {
+        // Right tap — go forward
+        router.push('/screens/OnboardingIII');
+      }
+    };
+
   return (
-    <Animated.View
+    <TouchableWithoutFeedback onPress={handleTap}>
+            <Animated.View
       style={[styles.container]}
     
       {...panResponder.panHandlers}
@@ -72,7 +87,7 @@ const OnboardingScreen: React.FC = () => {
         {/* Logo */}
         <View style={styles.logoContainer}>
           <Image
-            source={images.logoWText}
+            source={images.purpleLogo}
             resizeMode="contain"
             style={styles.logoImage}
           />
@@ -81,7 +96,7 @@ const OnboardingScreen: React.FC = () => {
         {/* Illustration */}
         <View style={styles.illustration}>
           <Image
-            source={images.financialLiteracy}
+            source={images.cryptowallets}
             resizeMode="contain"
             style={styles.illustrationImage}
           />
@@ -96,7 +111,7 @@ const OnboardingScreen: React.FC = () => {
 
         {/* Text Section */}
         <View style={styles.textBlock}>
-          <Text style={styles.heading}>Trade Gift Cards with Ease</Text>
+          <Text style={styles.heading}>Trade Gift Cards Easily</Text>
           <Text style={styles.subheading}>
             Buy or sell popular gift cards for cash or crypto
           </Text>
@@ -113,9 +128,12 @@ const OnboardingScreen: React.FC = () => {
           <TouchableOpacity  onPress={() => router.push('/screens/SignUp')} style={styles.skipBtn}>
             <Text style={styles.skipBtnText}>Skip</Text>
           </TouchableOpacity>
+         
         </View>
       </View>
     </Animated.View>
+    </TouchableWithoutFeedback>
+
   );
 };
 

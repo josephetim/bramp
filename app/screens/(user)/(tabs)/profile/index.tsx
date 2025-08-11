@@ -92,7 +92,6 @@ const styles = StyleSheet.create({
   },
   contentWrapper: {
     padding: 24,
-    paddingTop: 66,
   },
   header: {
     flexDirection: 'row',

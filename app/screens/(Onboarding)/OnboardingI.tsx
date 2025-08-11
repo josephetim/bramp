@@ -10,6 +10,7 @@ import {
   StyleSheet,
   Text,
   TouchableOpacity,
+  TouchableWithoutFeedback,
   View
 } from 'react-native';
 
@@ -33,8 +34,21 @@ const CryptoScreen = () => {
     })
   ).current;
 
+
+  const handleTap = (evt: any) => {
+    const x = evt.nativeEvent.locationX;
+    if (x < SCREEN_WIDTH / 2) {
+      // Left tap — go back or stay
+      console.log('Tapped left');
+    } else {
+      // Right tap — go forward
+      router.push('/screens/OnboardingII');
+    }
+  };
+
   return (
-    <View
+    <TouchableWithoutFeedback onPress={handleTap}>
+          <View
       style={[styles.container ]}
       {...panResponder.panHandlers}
     >
@@ -53,7 +67,7 @@ const CryptoScreen = () => {
         {/* Graphics */}
         <View style={styles.graphicWrapper}>
           <Image
-            source={images.cryptowallets}
+            source={images.financialLiteracy}
             style={styles.graphicImage}
             resizeMode="contain"
           />
@@ -92,6 +106,8 @@ const CryptoScreen = () => {
         </View>
       </View>
     </View>
+    </TouchableWithoutFeedback>
+
   );
 };
 

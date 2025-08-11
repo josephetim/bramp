@@ -1,7 +1,14 @@
+import { set2FA, verify2FA } from '@/app/api/services/authService';
+import GoogleAuthModal from '@/app/components/GoogleAuthModal';
 import { GoBack, RightArrow } from '@/app/components/Icons';
-import React from 'react';
+import { useAlert } from '@/app/context/AlertContext';
+import * as Clipboard from 'expo-clipboard';
+import React, { useState } from 'react';
 import {
+  ActivityIndicator,
+  Alert,
   Dimensions,
+  Image,
   ScrollView,
   StyleSheet,
   Switch,
@@ -9,15 +16,125 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import Modal from 'react-native-modal';
 
 const { width } = Dimensions.get('window');
 
 const SecuritySettings: React.FC = () => {
-  const [is2FAEnabled, setIs2FAEnabled] = React.useState(false);
-  const [isBiometricsEnabled, setIsBiometricsEnabled] = React.useState(false);
+  const [is2FAEnabled, setIs2FAEnabled] = useState(false);
+  const [isBiometricsEnabled, setIsBiometricsEnabled] = useState(false);
+  const [qrCodeDataURL, setQrCodeDataURL] = useState('');
+  const [manualEntryKey, setManualEntryKey] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [showOtpModal, setShowOtpModal] = useState(false);
+  const [show2FAModal, setShow2FAModal] = useState(false);
+
+  const { showAlert } = useAlert();
+
+  const fetch2FASetup = async () => {
+    try {
+      setIsLoading(true);
+      const response = await set2FA();
+      setQrCodeDataURL(response.qrCodeDataURL);
+      setManualEntryKey(response.manualEntryKey);
+      setShow2FAModal(true); // Show QR modal
+    } catch (error) {
+      showAlert('error', 'Failed to load 2FA details.', 'Error');
+      setIs2FAEnabled(false); // Reset switch
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const verifyTwoFactorAuth = async (otp: string) => {
+    try {
+      const response = await verify2FA({ token: otp });
+
+      if (response.verified) {
+        showAlert('success', '2FA verified and enabled successfully!');
+        setShowOtpModal(false);
+        setShow2FAModal(false);
+        setIs2FAEnabled(true);
+      } else {
+        showAlert('error', response.message || 'Invalid OTP');
+        setIs2FAEnabled(false);
+      }
+    } catch (error) {
+      showAlert('error', 'Verification failed.');
+      setIs2FAEnabled(false);
+    }
+  };
+
+  const handleToggle2FA = (value: boolean) => {
+    if (value) {
+      setIs2FAEnabled(true); // Temporarily show modal
+      fetch2FASetup();
+    } else {
+      setIs2FAEnabled(false);
+      // Optional: hit backend to disable 2FA if needed
+    }
+  };
+
+  const handleCopy = async (text: string, label = 'Copied') => {
+    await Clipboard.setStringAsync(text);
+    Alert.alert(label, `${label} to clipboard`);
+  };
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
+      {/* QR Setup Modal */}
+      <Modal isVisible={show2FAModal}>
+        <View style={styles.modalContent}>
+          <Text style={styles.modalTitle}>
+            Scan QR Code or enter Key in Authenticator App
+          </Text>
+
+          {isLoading ? (
+            <ActivityIndicator size="large" color="#0B8F44" />
+          ) : (
+            <>
+              {qrCodeDataURL ? (
+                <Image
+                  source={{ uri: qrCodeDataURL }}
+                  style={styles.qrImage}
+                  resizeMode="contain"
+                />
+              ) : null}
+
+              {manualEntryKey ? (
+                <TouchableOpacity onPress={() => handleCopy(manualEntryKey, 'Manual Key')}>
+                  <Text style={styles.manualKey}>
+                    {manualEntryKey}{' '}
+                    <Text style={[styles.copyText]}>[Tap to Copy]</Text>
+                  </Text>
+                </TouchableOpacity>
+              ) : null}
+
+              <TouchableOpacity
+                style={styles.closeButton}
+                onPress={() => {
+                  setShow2FAModal(false);
+                  setShowOtpModal(true); // Proceed to OTP input
+                }}
+              >
+                <Text style={styles.closeText}>Continue</Text>
+              </TouchableOpacity>
+            </>
+          )}
+        </View>
+      </Modal>
+
+      {/* OTP Modal */}
+      <GoogleAuthModal
+        visible={showOtpModal}
+        onClose={() => {
+          setShowOtpModal(false);
+          setIs2FAEnabled(false);
+        }}
+        onAuthorize={verifyTwoFactorAuth}
+      />
+
+      {/* Settings UI */}
       <View style={styles.header}>
         <View style={styles.backButton}>
           <GoBack />
@@ -36,7 +153,7 @@ const SecuritySettings: React.FC = () => {
           title="Two-Factor Authentication (2FA)"
           subtitle="Secure your assets from theft with 2FA"
           switchValue={is2FAEnabled}
-          onToggle={() => setIs2FAEnabled(!is2FAEnabled)}
+          onToggle={() => handleToggle2FA(!is2FAEnabled)}
         />
         <SettingItem
           title="Turn on Biometrics"
@@ -64,33 +181,30 @@ const SettingItem: React.FC<SettingItemProps> = ({
   subtitle,
   switchValue,
   onToggle,
-}) => {
-  return (
-    <View style={styles.itemContainer}>
-      <View style={styles.textContainer}>
-        <Text style={styles.itemTitle}>{title}</Text>
-        <Text style={styles.itemSubtitle}>{subtitle}</Text>
-      </View>
-      {typeof switchValue === 'boolean' ? (
-        <Switch
-          value={switchValue}
-          onValueChange={onToggle}
-          trackColor={{ false: '#d7d8da', true: '#4CAF50' }}
-          thumbColor={switchValue ? '#fff' : '#fff'}
-        />
-      ) : (
-        <View style={styles.arrowBox}>
-          <RightArrow />
-        </View>
-      )}
+}) => (
+  <View style={styles.itemContainer}>
+    <View style={styles.textContainer}>
+      <Text style={styles.itemTitle}>{title}</Text>
+      <Text style={styles.itemSubtitle}>{subtitle}</Text>
     </View>
-  );
-};
+    {typeof switchValue === 'boolean' ? (
+      <Switch
+        value={switchValue}
+        onValueChange={onToggle}
+        trackColor={{ false: '#d7d8da', true: '#4CAF50' }}
+        thumbColor={switchValue ? '#4CAF50' : '#fff'}
+      />
+    ) : (
+      <View style={styles.arrowBox}>
+        <RightArrow />
+      </View>
+    )}
+  </View>
+);
 
 const styles = StyleSheet.create({
   container: {
-    paddingVertical: 30,
-    paddingTop: 55,
+    paddingVertical: 22,
     paddingHorizontal: 24,
     backgroundColor: '#fff',
     flexGrow: 1,
@@ -109,11 +223,6 @@ const styles = StyleSheet.create({
     borderColor: '#04080b',
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  arrow: {
-    width: 6,
-    height: 11,
-    backgroundColor: '#04080b',
   },
   title: {
     fontSize: 16,
@@ -156,6 +265,45 @@ const styles = StyleSheet.create({
   deleteText: {
     color: '#ff3b3b',
     fontSize: 16,
+  },
+  modalContent: {
+    backgroundColor: 'white',
+    padding: 20,
+    borderRadius: 14,
+    alignItems: 'center',
+    gap: 20,
+  },
+  modalTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    textAlign: 'center',
+    color: '#000',
+  },
+  qrImage: {
+    width: 200,
+    height: 200,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#ccc',
+  },
+  manualKey: {
+    fontSize: 16,
+    color: '#333',
+    textAlign: 'center',
+  },
+  copyText: {
+    color: '#0B8F44',
+    fontSize: 14,
+  },
+  closeButton: {
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    backgroundColor: '#0B8F44',
+    borderRadius: 8,
+  },
+  closeText: {
+    color: '#fff',
+    fontWeight: '500',
   },
 });
 

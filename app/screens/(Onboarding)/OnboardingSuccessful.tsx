@@ -1,3 +1,4 @@
+import { useAuthStore } from '@/app/store/useAuthStore';
 import images from '@/assets/images/images';
 import { router } from 'expo-router';
 import React from 'react';
@@ -13,10 +14,11 @@ import {
 } from 'react-native';
 import ConfettiCannon from 'react-native-confetti-cannon';
 
-
 const { width: screenWidth } = Dimensions.get('window');
 
 const OnboardingSuccessful = () => {
+  const setIsUserOnboarded = useAuthStore((state) => state.setIsUserOnboarded);
+
   return (
     <SafeAreaView style={styles.safeArea}>
         <ConfettiCannon
@@ -57,7 +59,11 @@ const OnboardingSuccessful = () => {
 
           {/* Button */}
           <TouchableOpacity style={styles.button}
-          onPress={() => router.push("/screens/(user)/(tabs)/wallet")}
+          onPress={() => {
+            setIsUserOnboarded(true)
+            router.push("/screens/(user)/(tabs)/wallet");
+
+          }}
           >
             <Text style={styles.buttonText}>Start Trading</Text>
           </TouchableOpacity>

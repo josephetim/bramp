@@ -1,13 +1,13 @@
+import StyledInput from '@/app/components/TextInputField';
 import { Picker } from '@react-native-picker/picker';
 import React, { useState } from 'react';
 import {
-    Dimensions,
-    Platform,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  Dimensions,
+  Platform,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View
 } from 'react-native';
 
 const { width } = Dimensions.get('window');
@@ -54,11 +54,10 @@ const SetSecurityQuestionScreen: React.FC = () => {
 
         <View style={styles.inputGroup}>
           <Text style={styles.label}>Your Answer</Text>
-          <TextInput
+          <StyledInput
             placeholder="Type your answer here"
             value={answer}
             onChangeText={setAnswer}
-            style={styles.textInput}
             placeholderTextColor="#868B90"
           />
         </View>

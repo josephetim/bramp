@@ -6,11 +6,11 @@ import { API_BASE_URL } from './config';
 // Create axios instance
 const httpClient = axios.create({
   baseURL: API_BASE_URL,
-
   headers: {
     'Content-Type': 'application/json',
   },
 });
+
 
 // Request interceptor for adding auth token
 httpClient.interceptors.request.use(
@@ -19,14 +19,36 @@ httpClient.interceptors.request.use(
     if (tokenData && tokenData.accessToken) {
       config.headers.Authorization = `Bearer ${tokenData.accessToken}`;
     }
+
+
+      if (config.data instanceof FormData) {
+        console.log("Detected FormData");
+        config.headers['Content-Type'] = 'multipart/form-data';
+      }
+
+
     return config;
   },
   (error) => Promise.reject(error)
 );
 
-// Response interceptor for handling token refresh
+// Response interceptor for handling token refresh and automatic token saving
 httpClient.interceptors.response.use(
-  (response) => response,
+  async (response) => {
+    // Check if the response has accessToken and refreshToken and save them
+    const data = response.data;
+
+    if (data?.accessToken && data?.refreshToken) {
+      await saveTokens(
+        data.accessToken,
+        data.refreshToken,
+        data.userId || null // Optional userId
+      );
+      console.log('Tokens automatically saved from response');
+    }
+
+    return response;
+  },
   async (error) => {
     const originalRequest = error.config;
     
@@ -59,7 +81,7 @@ httpClient.interceptors.response.use(
           
           // Retry the original request with new token
           originalRequest.headers.Authorization = `Bearer ${response.data.accessToken}`;
-          return axios(originalRequest);
+          return httpClient(originalRequest);
         }
       } catch (refreshError) {
         // If refresh token fails, logout user

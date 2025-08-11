@@ -11,14 +11,20 @@ const { width } = Dimensions.get('window');
 interface TransferMethodProps {
     isModalVisible: boolean;
     handleModalClose: () => void;
+    token?: any
 }
 
-const TransferMethodCard: React.FC<TransferMethodProps> = ({isModalVisible, handleModalClose}) => {
+const TransferMethodCard: React.FC<TransferMethodProps> = ({isModalVisible, token, handleModalClose}) => {
 
     const handleUsernameTransfer = () => {
         handleModalClose();
-        router.push("/components/TransferFiat")
-    } 
+       
+        router.push({pathname: "/components/TransferFiat", params: {token: JSON.stringify(token)}})
+      } 
+
+    const handleExternalWalletTransfer = () => {
+      router.push({pathname: "/components/TransferToExternalWallet", params: {token: JSON.stringify(token)}})
+    }
   return (
     <Modal style={styles.modal}  isVisible={isModalVisible}>
         <View style={styles.container}>
@@ -41,7 +47,7 @@ const TransferMethodCard: React.FC<TransferMethodProps> = ({isModalVisible, hand
             </View>
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.card}>
+          <TouchableOpacity onPress={handleExternalWalletTransfer} style={styles.card}>
             <View style={styles.iconCircle}>
             <Image style={{width: 20, height: 20}} source={images.qrCodeSmall} />
             </View>
